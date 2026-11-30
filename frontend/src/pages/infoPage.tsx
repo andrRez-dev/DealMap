@@ -5,9 +5,9 @@ import DealPlace from "../components/images/dealPlace.png";
 
 export default function InfoPage() {
   return (
-    <div className="min-h-dvh w-full min-w-0 overflow-x-hidden bg-green-950 text-white">
+    <div className="min-h-dvh w-full max-w-full min-w-0 overflow-x-clip bg-green-950 text-white">
       {/* Header */}
-      <header className="border-b border-white/10">
+      <header className="sticky top-0 z-50 w-full border-b border-white/10 bg-green-950 shadow-md">
         <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6 md:min-h-20 lg:px-8">
           <Link
             to="/"
@@ -60,7 +60,7 @@ export default function InfoPage() {
         </div>
       </header>
 
-      <main>
+      <main className="w-full min-w-0 max-w-full">
         {/* Hero */}
         <section className="mx-auto grid w-full min-w-0 max-w-7xl grid-cols-1 items-center gap-8 px-4 py-10 sm:px-6 sm:py-16 lg:grid-cols-2 lg:gap-12 lg:px-8 lg:py-24">
           <div className="min-w-0">
@@ -204,7 +204,7 @@ export default function InfoPage() {
         {/* Features */}
         <section
           id="features"
-          className="mx-auto w-full max-w-7xl scroll-mt-6 px-4 py-14 sm:px-6 sm:py-20 lg:px-8 lg:py-24"
+          className="mx-auto w-full max-w-7xl scroll-mt-32 md:scroll-mt-24 px-4 py-14 sm:px-6 sm:py-20 lg:px-8 lg:py-24"
         >
           <p className="text-xs font-bold tracking-widest text-green-400">
             WHY DEALMAP?
@@ -274,7 +274,7 @@ export default function InfoPage() {
         {/* How it works */}
         <section
           id="how-it-works"
-          className="scroll-mt-6 border-y border-white/10 bg-gray-900 py-14 sm:py-20 lg:py-24"
+          className="scroll-mt-32 md:scroll-mt-24 border-y border-white/10 bg-gray-900 py-14 sm:py-20 lg:py-24"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <p className="text-xs font-bold tracking-widest text-green-400">
@@ -331,7 +331,7 @@ export default function InfoPage() {
         {/* Community */}
         <section
           id="community"
-          className="mx-auto w-full max-w-7xl scroll-mt-6 px-4 py-14 sm:px-6 sm:py-20 lg:px-8 lg:py-24"
+          className="mx-auto w-full max-w-7xl scroll-mt-32 md:scroll-mt-24 px-4 py-14 sm:px-6 sm:py-20 lg:px-8 lg:py-24"
         >
           <div className="grid min-w-0 overflow-hidden rounded-2xl border border-green-700 bg-green-900 lg:grid-cols-2">
             <div className="flex min-w-0 flex-col justify-center p-5 sm:p-8 md:p-12 lg:p-14">

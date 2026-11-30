@@ -1,4 +1,3 @@
-
 import {
   MapPin,
   UserRoundArrowLeft,
@@ -48,7 +47,13 @@ export default function MainPage() {
       {/* Header */}
       <header className="flex h-[64px] min-h-[64px] w-full min-w-0 shrink-0 items-center justify-between gap-3 bg-white px-3 py-2 sm:h-[76px] sm:min-h-[76px] sm:px-6 lg:px-10">
         <div className="flex min-w-0 flex-col">
-          <div className="flex min-w-0 items-center gap-2">
+
+          {/* Clickable DealMap logo */}
+          <Link
+            to="/main/home"
+            aria-label="Go to Home"
+            className="flex min-w-0 items-center gap-2 cursor-pointer transition-opacity hover:opacity-80 active:opacity-60"
+          >
             <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-green-700 sm:h-10 sm:w-10">
               <MapPin
                 aria-hidden="true"
@@ -62,8 +67,9 @@ export default function MainPage() {
                 Map
               </span>
             </h1>
-          </div>
+          </Link>
 
+          {/* Location */}
           <div className="mt-1 flex min-w-0 items-center gap-1 pl-1 text-xs text-gray-600 sm:text-sm">
             <p className="min-w-0 truncate">
               <span className="font-semibold text-[#26332a]">
@@ -79,6 +85,7 @@ export default function MainPage() {
           </div>
         </div>
 
+        {/* Logout */}
         <button
           type="button"
           aria-label="Log out"
