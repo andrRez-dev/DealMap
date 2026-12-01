@@ -74,6 +74,9 @@ Route::patch('/offers/setInactive', [OffersController::class, 'setInactive'])
 Route::get('/products/search', [ProductsController::class, 'search'])
 ->middleware('auth:sanctum');
 
+Route::get('product/search-barcode', [ProductsController::class, 'searchByBarcode'])
+->middleware('auth:sanctum');
+
 
 Route::post('/offers/{offer}/votes', [VotesController::class, 'store'])
 ->middleware('auth:sanctum');

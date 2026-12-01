@@ -2,6 +2,7 @@ import GoogleIcon from "@mui/icons-material/Google";
 import LoginImg from "../components/images/loginImg.png";
 import { Link, useNavigate } from "react-router-dom";
 import { useState, type SubmitEvent } from "react";
+import { ArrowLeft } from "lucide-react";
 
 export default function Login() {
   const [error, setError] = useState("");
