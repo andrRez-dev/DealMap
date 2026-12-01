@@ -1,8 +1,21 @@
-import { MapPin, UserRoundArrowLeft, ChevronDown } from "lucide-react";
-import { Outlet, useNavigate } from "react-router-dom";
-import { House, Search, MapPinned, Heart, SquarePlus } from "lucide-react";
-import { Link } from "react-router-dom";
-import { useLocation } from "react-router-dom";
+import {
+  MapPin,
+  UserRoundArrowLeft,
+  ChevronDown,
+  House,
+  Search,
+  MapPinned,
+  Heart,
+  SquarePlus,
+} from "lucide-react";
+
+import {
+  Link,
+  Outlet,
+  useLocation,
+  useNavigate,
+} from "react-router-dom";
+
 import { useState } from "react";
 
 const panelElement = "flex flex-col items-center text-sm gap-1";
@@ -19,24 +32,41 @@ export default function MainPage() {
   const [mapView, setMapView] = useState<MapView | null>(null);
 
   return (
-    <div className="flex flex-col justify-between w-full h-full bg-[#e9eee8]">
-      <header className="flex items-center justify-between px-10 bg-white min-h-22 w-full">
-        <div className="flex flex-col">
-          <div className="flex flex-row items-center">
-            <div className="p-2 bg-green-700 rounded-lg">
-              <MapPin className="text-white" />
+    <div className="flex h-dvh max-h-dvh w-full min-w-0 flex-col overflow-hidden bg-[#e9eee8]">
+      {/* Header */}
+      <header className="flex h-[64px] min-h-[64px] w-full min-w-0 shrink-0 items-center justify-between gap-3 bg-white px-3 py-2 sm:h-[76px] sm:min-h-[76px] sm:px-6 lg:px-10">
+        <div className="flex min-w-0 flex-col">
+
+          {/* Clickable DealMap logo */}
+          <Link
+            to="/main/home"
+            aria-label="Go to Home"
+            className="flex min-w-0 items-center gap-2 cursor-pointer transition-opacity hover:opacity-80 active:opacity-60"
+          >
+            <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-green-700 sm:h-10 sm:w-10">
+              <MapPin
+                aria-hidden="true"
+                className="h-5 w-5 text-white sm:h-6 sm:w-6"
+              />
             </div>
             <h1 className="text-xl font-bold ml-2">
               Deal<span className="text-green-700">Map</span>
             </h1>
-          </div>
-          <div className="flex flex-row items-center mt-0.5">
-            <p>
-              <span className="font-semibold">Klaipėda</span> - near me
+          </Link>
+
+          {/* Location */}
+          <div className="mt-1 flex min-w-0 items-center gap-1 pl-1 text-xs text-gray-600 sm:text-sm">
+            <p className="min-w-0 truncate">
+              <span className="font-semibold text-[#26332a]">
+                Klaipėda
+              </span>
+              {" — near me"}
             </p>
             <ChevronDown className="scale-80 mt-1" />
           </div>
         </div>
+
+        {/* Logout */}
         <button
           onClick={() => {
             localStorage.removeItem("client_token");

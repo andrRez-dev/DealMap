@@ -4,10 +4,14 @@ import DealPlace from "../components/images/dealPlace.png";
 
 export default function InfoPage() {
   return (
-    <div className="min-h-screen w-full bg-green-950 text-white overflow-x-hidden">
-      <header className="border-b border-white/10">
-        <div className="w-full mx-auto px-6 h-20 flex items-center justify-between">
-          <Link to="/" className="text-2xl font-bold">
+    <div className="min-h-dvh w-full max-w-full min-w-0 overflow-x-clip bg-green-950 text-white">
+      {/* Header */}
+      <header className="sticky top-0 z-50 w-full border-b border-white/10 bg-green-950 shadow-md">
+        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6 md:min-h-20 lg:px-8">
+          <Link
+            to="/"
+            className="shrink-0 text-xl font-bold sm:text-2xl"
+          >
             Deal<span className="text-green-400">Map</span>
           </Link>
 
@@ -41,11 +45,12 @@ export default function InfoPage() {
         </div>
       </header>
 
-      <main>
-        <section className="max-w-7xl mx-auto px-6 py-20 lg:py-28 grid lg:grid-cols-2 gap-16 items-center">
-          <div>
-            <div className="inline-flex items-center gap-2 bg-green-900 border border-green-700 px-4 py-2 rounded-full text-xs text-green-300 font-semibold">
-              <span className="w-2 h-2 bg-green-400 rounded-full" />
+      <main className="w-full min-w-0 max-w-full">
+        {/* Hero */}
+        <section className="mx-auto grid w-full min-w-0 max-w-7xl grid-cols-1 items-center gap-8 px-4 py-10 sm:px-6 sm:py-16 lg:grid-cols-2 lg:gap-12 lg:px-8 lg:py-24">
+          <div className="min-w-0">
+            <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-green-700 bg-green-900 px-3 py-2 text-[10px] font-semibold text-green-300 sm:px-4 sm:text-xs">
+              <span className="h-2 w-2 shrink-0 rounded-full bg-green-400" />
               LOCAL DEALS IN ONE PLACE
             </div>
 
@@ -163,8 +168,12 @@ export default function InfoPage() {
           </div>
         </section>
 
-        <section id="features" className="max-w-7xl mx-auto px-6 py-28">
-          <p className="text-green-400 text-xs font-bold tracking-widest">
+        {/* Features */}
+        <section
+          id="features"
+          className="mx-auto w-full max-w-7xl scroll-mt-32 md:scroll-mt-24 px-4 py-14 sm:px-6 sm:py-20 lg:px-8 lg:py-24"
+        >
+          <p className="text-xs font-bold tracking-widest text-green-400">
             WHY DEALMAP?
           </p>
 
@@ -247,7 +256,7 @@ export default function InfoPage() {
 
         <section
           id="how-it-works"
-          className="bg-gray-900 border-y border-white/10 py-28"
+          className="scroll-mt-32 md:scroll-mt-24 border-y border-white/10 bg-gray-900 py-14 sm:py-20 lg:py-24"
         >
           <div className="max-w-7xl mx-auto px-6">
             <p className="text-green-400 text-xs font-bold tracking-widest">
@@ -281,10 +290,14 @@ export default function InfoPage() {
           </div>
         </section>
 
-        <section id="community" className="max-w-7xl mx-auto px-6 py-28">
-          <div className="bg-green-900 border border-green-700 rounded-2xl overflow-hidden grid lg:grid-cols-2">
-            <div className="p-8 md:p-14 lg:p-16 flex flex-col justify-center">
-              <p className="text-green-300 text-xs font-bold tracking-widest">
+        {/* Community */}
+        <section
+          id="community"
+          className="mx-auto w-full max-w-7xl scroll-mt-32 md:scroll-mt-24 px-4 py-14 sm:px-6 sm:py-20 lg:px-8 lg:py-24"
+        >
+          <div className="grid min-w-0 overflow-hidden rounded-2xl border border-green-700 bg-green-900 lg:grid-cols-2">
+            <div className="flex min-w-0 flex-col justify-center p-5 sm:p-8 md:p-12 lg:p-14">
+              <p className="text-xs font-bold tracking-widest text-green-300">
                 COMMUNITY POWERED
               </p>
 
