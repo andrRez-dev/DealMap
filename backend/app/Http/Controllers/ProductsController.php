@@ -8,6 +8,7 @@ use App\Models\Product;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Validation\Rule;
 use App\Services\BarcodeSearcherService;
+use Dedoc\Scramble\Attributes\Response;
 
 class ProductsController extends Controller
 {
@@ -51,7 +52,21 @@ class ProductsController extends Controller
 
     /**
      * Searching by barcode
+     * 
+     * @response array{
+     *   found: bool,
+     *   product: array{
+     *     _id: string|null,
+     *     name_en: string|null, 
+     *     name_lt: string|null, 
+     *     image_url: string|null, 
+     *     product_quantity: float|int|null, 
+     *     product_quantity_unit: string|null, // For now, don`t touch. Should be converted to units, which we have in database
+     *     product_type: 'food'|'beauty'|'petfood'|'product'|null 
+     *   }|null
+     * }
      */
+
 
     public function searchByBarcode(Request $request, ClientTokenResolver $tokenResolver, BarcodeSearcherService $searcher) : JsonResponse{
         $tokenResolver->resolveUser($request, required: true)
@@ -65,32 +80,43 @@ class ProductsController extends Controller
 
         if($localResult){
             return response()->json([
-                'found' => [
-                    'status' => true,
-                    'locally' => true,
-                ],
+                'found' => true,
                 'id' => $localResult->id,
-                'name' => $localResult->name
+                'name_en' => $localResult->name
             ]);
         }
 
-        $geminiResult = $searcher->searchBarcode($validated['br']);
+        $barcodeInfo = $searcher->searchBarcode($validated['br']);
 
-        $isFound = filter_var($geminiResult['found'] ?? false, FILTER_VALIDATE_BOOLEAN);
+        $isFound = filter_var($barcodeInfo['found'] ?? false, FILTER_VALIDATE_BOOLEAN);
 
-        if (!is_array($geminiResult) || !$isFound) {
+        if (!is_array($barcodeInfo) || !$isFound) {
             return response()->json([
                 'found'   => false,
-                'locally' => false,
             ], 404);
         }
 
         return response()->json([
             'found'       => true,
-            'locally'     => false,
-            'name'        => $geminiResult['name'] ?? null,
-            'unit'        => $geminiResult['unit'] ?? 'vnt',
-            'category_id' => isset($geminiResult['category_id']) ? (int) $geminiResult['category_id'] : null,
+            'id' => null,
+            'barcode' => $barcodeInfo['product']['_id'] ?? null,
+            'name_en' => $barcodeInfo['product']['name_en'] ?? null,
+            'name_lt' => $barcodeInfo['product']['name_lt'] ?? null,
+            'brand' => $barcodeInfo['product']['brands'] ?? null,
+            'images' => [
+                'image_small_url' => $barcodeInfo['product']['image_small_url'] ?? null,
+                'image_thumb_url' => $barcodeInfo['product']['image_thumb_url'] ?? null,
+                'image_url' => $barcodeInfo['product']['image_url'] ?? null,
+            ],
+            'product_quantity' => $barcodeInfo['product']['product_quantity'] ?? null,
+            'product_quantity_unit' => $barcodeInfo['product']['product_quantity_unit'] ?? null,
+            'category_id' => 
+                   match ($barcodeInfo['product']['product_type'] ?? null) {
+                    'food'    => '1',
+                    'beauty'  => '6',
+                    'petfood' => '13',
+                    default   => null,
+                }
         ]);
     }
 }

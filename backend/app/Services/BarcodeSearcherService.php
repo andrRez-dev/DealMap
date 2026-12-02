@@ -7,57 +7,81 @@ use App\Models\Category;
 
 class BarcodeSearcherService{
     public function searchBarcode(string $barcode){
-        $apiKey = config('services.gemini.key');
+        $barcode = trim($barcode);
+        $userAgent = "DealMap/1.0 (dealmap.support@gmail.com)";
 
-        $url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key={$apiKey}";
 
-        $categories = Category::all();
-        $categories_list = [];
+        $fetchJson = static function (string $url) use ($userAgent): ?array {
+            $ch = curl_init($url);
+            curl_setopt_array($ch, [
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_FOLLOWLOCATION => true,
+                CURLOPT_TIMEOUT        => 4,
+                CURLOPT_CONNECTTIMEOUT => 3,
+                CURLOPT_USERAGENT      => $userAgent,
+                CURLOPT_HTTPHEADER     => ['Accept: application/json'],
+            ]);
 
-        foreach ($categories as $category){
-            $categories_list[] = [
-                'id' => $category->id,
-                'name' => $category->name];
+            $response = curl_exec($ch);
+            $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            curl_close($ch);
+
+            if($response == false || $httpCode != 200){
+                return null;
+            }
+
+            $decoded = json_decode($response, true);
+            return is_array($decoded) ? $decoded : null;
+        };
+
+
+
+        $open_facts_domains = [
+            "world.openfoodfacts.org",
+            "world.openproductsfacts.org",
+            "world.openbeautyfacts.org",
+            "world.openpetfoodfacts.org"
+        ];
+        $responses = [];
+
+        foreach ($open_facts_domains as $domain) {
+            $url = "https://{$domain}/api/v2/product/" . urlencode($barcode) . ".json";
+            $data = $fetchJson($url);
+
+            $responses[] = $data;
+
+            if (($data['status'] ?? 0) === 1 && !empty($data['product'])) {
+                $prod = $data['product'];
+
+                $name    = trim((string)($prod['product_name'] ?? ''));
+                $name_lt = trim((string)($prod['product_name_lt'] ?? ''));
+                $name_en = trim((string)($prod['product_name_en'] ?? ''));
+
+                $fallbackName = $name_lt ?: ($name_en ?: $name);
+
+                if ($fallbackName !== '') {
+                    return [
+                        'found'   => true,
+                        'product' => [
+                            '_id'                   => $prod['_id'] ?? $barcode,
+                            'name'                  => $fallbackName,
+                            'name_lt'               => $name_lt !== '' ? $name_lt : null,
+                            'name_en'               => $name_en !== '' ? $name_en : null,
+                            'brands'                => $prod['brands'] ?? null,
+                            'image_small_url'       => $prod['image_small_url'] ?? null,
+                            'image_thumb_url'       => $prod['image_thumb_url'] ?? null,
+                            'image_url'             => $prod['image_url'] ?? null,
+                            'product_quantity'      => $prod['product_quantity'] ?? null,
+                            'product_quantity_unit' => $prod['product_quantity_unit'] ?? null,
+                            'product_type'          => $prod['product_type'] ?? $data['product_type'] ?? null,
+                        ],
+                    ];
+                }
+            }
         }
-
-        $categoriesJson = json_encode($categories_list, JSON_UNESCAPED_UNICODE);
-
-        $response = Http::post($url, [
-            'contents' => [
-                [
-                    'parts' => [
-                        [
-                            'text' => "Search the web for the exact product with EAN-13 barcode \"{$barcode}\" (check Lithuanian and European retail databases like Barbora, Rimi, Open Food Facts if prefix is 477). "
-                                    . "Return ONLY a valid raw JSON object without markdown formatting (no ```json blocks) with these exact fields:\n"
-                                    . "- \"found\": boolean (true if product is identified, false otherwise)\n"
-                                    . "- \"name\": string (product name in Lithuanian or original language with volume/weight, or null)\n"
-                                    . "- \"unit\": string (strictly one of: \"l\", \"vnt\", \"kg\")\n"
-                                    . "- \"category_id\": integer or null (best matching ID from this list: {$categoriesJson})\n"
-                                    . "Do not invent products if nothing is found."
-                        ]
-                    ]
-                ]
-            ],
-            'tools' => [
-                [
-                    'google_search' => new \stdClass()
-                ]
-            ],
-            // Обратите внимание: здесь НЕТ response_schema, чтобы не ломать google_search
-            'generationConfig' => [
-                'temperature' => 0.1, // Минимум фантазии, максимум точности
-            ],
-        ]);
-
-        if ($response->failed()){
-            throw new \RuntimeException('Ошибка Gemini API: ' . $response->body());
-        }
-
-        $rawText = $response->json('candidates.0.content.parts.0.text') ?? '';
-
-        // Убираем возможную markdown-обертку ```json и ```
-        $cleanJson = preg_replace('/^```(?:json)?\s*|\s*```$/m', '', trim($rawText));
-
-        return json_decode($cleanJson, true);
+        return [
+            "found" => false,
+            "info" => $responses
+        ];
     }
 }
