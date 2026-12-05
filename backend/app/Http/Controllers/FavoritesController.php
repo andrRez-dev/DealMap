@@ -65,7 +65,9 @@ class FavoritesController extends Controller
             'offer_id' => 'required|uuid|exists:offers,id'
         ]);
 
-        UserFavorites::where('offer_id', $request['offer_id'])->delete();
+        UserFavorites::where('user_id', $user->id)
+            ->where('offer_id', $request['offer_id'])
+            ->delete();
 
         $favorites = UserFavorites::where('user_id', $user->id)->get();
         
