@@ -1,6 +1,7 @@
 import { Clock3, MapPin, Tag } from "lucide-react";
-import { type Offer } from "../../shared/types";
-import Vote from "./vote";
+import { type Offer } from "../types";
+import ManageVotes from "./services/manageVotes";
+import ManageFavorites from "./services/manageFavorites";
 
 type Props = {
   offer: Offer;
@@ -31,11 +32,7 @@ export default function OfferCard({ offer }: Props) {
             </p>
           </div>
         </div>
-        {offer.discount_percent && Number(offer.discount_percent) > 0 && (
-          <span className="shrink-0 rounded-full bg-[#e8f5e9] px-2.5 py-1 text-xs font-bold text-green-800">
-            −{offer.discount_percent}%
-          </span>
-        )}
+        <ManageFavorites offerId={offer.id} />
       </div>
 
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
@@ -49,6 +46,11 @@ export default function OfferCard({ offer }: Props) {
             </del>
           )}
           <span className="text-xs text-[#7a857e]">/ {offer.product_unit}</span>
+          {offer.discount_percent && Number(offer.discount_percent) > 0 && (
+            <span className="shrink-0 rounded-full bg-[#e8f5e9] px-2.5 py-1 text-xs font-bold text-green-800">
+              −{offer.discount_percent}%
+            </span>
+          )}
         </div>
         {offer.expires_at && (
           <span className="flex items-center gap-1.5 text-xs text-[#7a857e]">
@@ -64,7 +66,7 @@ export default function OfferCard({ offer }: Props) {
           {[offer.store_address, offer.store_city].filter(Boolean).join(", ")}
         </span>
       </div>
-      <Vote
+      <ManageVotes
         offerId={offer.id}
         myVote={offer.my_vote?.vote ?? null}
         worksVotes={offer.works_votes}
