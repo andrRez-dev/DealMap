@@ -1,8 +1,21 @@
 import { getRequestHeaders, readResponse } from "./api";
-import type { Store, Offer } from "./types";
+import type { Category, Store, Offer } from "./types";
 
 type StoresResponse = {
   stores?: Store[];
+};
+
+type CategoriesResponse = {
+  categories?: Category[];
+};
+
+type OfferFilter = {
+  storeId?: string;
+  categoryId?: string;
+};
+
+type OfferResponse = {
+  offers?: Offer[];
 };
 
 export async function fetchStores(): Promise<Store[]> {
@@ -27,14 +40,27 @@ export async function fetchStores(): Promise<Store[]> {
   return data.stores;
 }
 
-type OfferFilter = {
-  storeId?: string;
-  categoryId?: string;
-};
+export async function fetchCategories(): Promise<Category[]> {
+  const api = import.meta.env.VITE_API_URL;
 
-type OfferResponse = {
-  offers?: Offer[];
-};
+  if (!api) {
+    throw new Error("The API URL is not configured.");
+  }
+
+  const response = await fetch(`${api}/api/offers/form`, {
+    headers: getRequestHeaders(),
+  });
+  const data = await readResponse<CategoriesResponse>(
+    response,
+    "Unable to load categories",
+  );
+
+  if (!Array.isArray(data.categories)) {
+    throw new Error("The server did not return a list of categories.");
+  }
+
+  return data.categories;
+}
 
 export async function fetchOffers(filter?: OfferFilter): Promise<Offer[]> {
   const api = import.meta.env.VITE_API_URL;

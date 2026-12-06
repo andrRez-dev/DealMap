@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
-import { fetchOffers } from "../shared/getStores";
+import { fetchOffers } from "../shared/fetchData";
 
 import { FindOfferByName } from "./search/findOfferByName";
 import StoreSelect from "./search/selectors/storeSelect";

@@ -1,38 +1,11 @@
-import { getRequestHeaders, readResponse } from "../../../shared/api";
-import { type Category } from "../../../shared/types";
+import { fetchCategories } from "../../../shared/fetchData";
 import { ChevronDown, Tags } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
-
-type CategoriesResponse = {
-  categories: Category[];
-};
 
 type CategorySelectProps = {
   selectedCategory: string;
   setSelectedCategory: (categoryId: string) => void;
 };
-
-async function loadCatagories(): Promise<Category[]> {
-  const api = import.meta.env.VITE_API_URL;
-
-  if (!api) {
-    throw new Error("The API URL is not configured.");
-  }
-
-  const response = await fetch(`${api}/api/offers/form`, {
-    headers: getRequestHeaders(),
-  });
-  const data = await readResponse<CategoriesResponse>(
-    response,
-    "Unable to load categories",
-  );
-
-  if (!Array.isArray(data.categories)) {
-    throw new Error("The server did not return a list of categories.");
-  }
-
-  return data.categories;
-}
 
 export default function CategorySelect({
   selectedCategory,
@@ -44,7 +17,7 @@ export default function CategorySelect({
     error,
   } = useQuery({
     queryKey: ["categories"],
-    queryFn: loadCatagories,
+    queryFn: fetchCategories,
   });
 
   return (

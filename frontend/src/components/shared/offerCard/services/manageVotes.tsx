@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { ThumbsDown, ThumbsUp } from "lucide-react";
 import { getRequestHeaders, readResponse } from "../../api";
-import { useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 type VoteResponse = {
   message: string;
@@ -29,7 +29,6 @@ export default function ManageVotes({
   expiredVotes,
 }: VoteProps) {
   const [submittedVote, setSubmittedVote] = useState<VoteValue | null>(myVote);
-  const [error, setError] = useState("");
   const [worksCount, setWorksCount] = useState(worksVotes);
   const [expiredCount, setExpiredCount] = useState(expiredVotes);
 
@@ -39,17 +38,14 @@ export default function ManageVotes({
     return value === "works" || value === "expired";
   }
 
-  async function submitVote(offerStatus: VoteValue): Promise<void> {
-    const api = import.meta.env.VITE_API_URL;
+  const submitVote = useMutation({
+    mutationFn: async (offerStatus: VoteValue) => {
+      const api = import.meta.env.VITE_API_URL;
 
-    if (!api) {
-      setError("The API URL is not configured.");
-      return;
-    }
+      if (!api) {
+        throw new Error("The API URL is not configured.");
+      }
 
-    setError("");
-
-    try {
       const response = await fetch(`${api}/api/offers/${offerId}/votes`, {
         method: "POST",
         headers: getRequestHeaders(),
@@ -65,6 +61,9 @@ export default function ManageVotes({
         throw new Error("The server returned an invalid vote.");
       }
 
+      return data;
+    },
+    onSuccess: async (data) => {
       setSubmittedVote(data.vote);
       setWorksCount(data.votes.works);
       setExpiredCount(data.votes.expired);
@@ -73,12 +72,8 @@ export default function ManageVotes({
         queryClient.invalidateQueries({ queryKey: ["offers"] }),
         queryClient.invalidateQueries({ queryKey: ["favorites"] }),
       ]);
-    } catch (error: unknown) {
-      setError(
-        error instanceof Error ? error.message : "Unable to make a vote",
-      );
-    }
-  }
+    },
+  });
 
   useEffect(() => {
     setSubmittedVote(myVote);
@@ -117,7 +112,7 @@ export default function ManageVotes({
             type="button"
             // disabled={isSubmitting}
             className={` ${submittedVote === "works" ? "bg-[#edf4eb]" : "bg-white"} inline-flex items-center gap-2 rounded-xl border border-[#cfe3d0] px-3.5 py-2 text-sm font-semibold text-green-800 transition-colors hover:bg-[#edf4eb] disabled:cursor-wait disabled:opacity-60`}
-            onClick={() => void submitVote("works")}
+            onClick={() => void submitVote.mutate("works")}
           >
             <ThumbsUp aria-hidden="true" className="h-4 w-4" />
             <p>Actual</p>
@@ -126,16 +121,16 @@ export default function ManageVotes({
             type="button"
             // disabled={isSubmitting}
             className={` ${submittedVote === "expired" ? "bg-[#fbefed]" : "bg-white"} inline-flex items-center gap-2 rounded-xl border border-[#ead8d5] px-3.5 py-2 text-sm font-semibold text-[#9b3c32] transition-colors hover:bg-[#fbefed] disabled:cursor-wait disabled:opacity-60`}
-            onClick={() => void submitVote("expired")}
+            onClick={() => void submitVote.mutate("expired")}
           >
             <ThumbsDown aria-hidden="true" className="h-4 w-4" />
             <p>Expired</p>
           </button>
         </div>
 
-        {error && (
+        {submitVote.error && (
           <p className="text-xs text-red-700" role="alert">
-            {error}
+            {submitVote.error.message}
           </p>
         )}
       </div>

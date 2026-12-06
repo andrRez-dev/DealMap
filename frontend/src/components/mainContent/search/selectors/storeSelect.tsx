@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { fetchStores } from "../../../shared/getStores";
+import { fetchStores } from "../../../shared/fetchData";
 import { StoreIcon, ChevronDown } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 

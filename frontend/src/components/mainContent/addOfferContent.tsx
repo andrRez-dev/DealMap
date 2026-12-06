@@ -1,42 +1,35 @@
 import { useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getRequestHeaders, readResponse } from "../shared/api";
-import { fetchStores } from "../shared/getStores";
+import { fetchCategories, fetchStores } from "../shared/fetchData";
 import OfferFields from "./addOffer/components/OfferFields";
 import ProductFields from "./addOffer/components/ProductFields";
 import useProductSearch from "./addOffer/useProductSearch";
 import type { ProductDraft, Product } from "./addOffer/types";
-import { type Category } from "../shared/types";
-
-type CategoriesResponse = {
-  categories?: Category[];
-};
-
-async function loadCategories(): Promise<Category[]> {
-  const api = import.meta.env.VITE_API_URL;
-
-  if (!api) {
-    throw new Error("The API URL is not configured.");
-  }
-
-  const response = await fetch(`${api}/api/offers/form`, {
-    headers: getRequestHeaders(),
-  });
-  const data = await readResponse<CategoriesResponse>(
-    response,
-    "Unable to load categories",
-  );
-
-  if (!Array.isArray(data.categories)) {
-    throw new Error("The server did not return a list of categories");
-  }
-
-  return data.categories;
-}
 
 type CreateOfferResponse = {
   message?: string;
+};
+
+type CreateOfferInput = {
+  product:
+    | { exists: true; id: string }
+    | {
+        exists: false;
+        category_id: string;
+        name: string;
+        unit: string;
+        barcode?: string;
+      };
+  store_id: string;
+  title: string;
+  description: string | null;
+  starts_at: string;
+  expires_at: string | null;
+  original_price: string;
+  discounted_price: string;
+  discount_percent: number;
 };
 
 function emptyProductDraft(): ProductDraft {
@@ -73,7 +66,6 @@ function getDateAfterDays(days: number): string {
 export default function AddOfferContent() {
   const [searchParams] = useSearchParams();
   const preferredStoreId = searchParams.get("store");
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const queryClient = useQueryClient();
@@ -87,18 +79,20 @@ export default function AddOfferContent() {
     queryFn: fetchStores,
     select: (data) => data.filter((store) => store.is_active),
   });
+
   const {
     data: categories = [],
     isPending: isCategoriesLoading,
     error: categoriesError,
   } = useQuery({
     queryKey: ["categories"],
-    queryFn: loadCategories,
+    queryFn: fetchCategories,
     select: (data) =>
       data.toSorted(
         (first, second) => Number(first.sort_order) - Number(second.sort_order),
       ),
   });
+
   const isLoadingForm = isStoresLoading || isCategoriesLoading;
   const formDataError = storesError ?? categoriesError;
   const errorMessage = error || formDataError?.message;
@@ -118,7 +112,54 @@ export default function AddOfferContent() {
   const [discountedPrice, setDiscountedPrice] = useState("");
   const [expiresAt, setExpiresAt] = useState("");
 
-  const api = import.meta.env.VITE_API_URL;
+  const createOfferMutation = useMutation({
+    mutationFn: async (
+      body: CreateOfferInput,
+    ): Promise<CreateOfferResponse> => {
+      const api = import.meta.env.VITE_API_URL;
+
+      if (!api) {
+        throw new Error("The API URL is not configured.");
+      }
+
+      const response = await fetch(`${api}/api/offers/create`, {
+        method: "POST",
+        headers: getRequestHeaders(),
+        body: JSON.stringify(body),
+      });
+
+      return readResponse<CreateOfferResponse>(
+        response,
+        "Unable to create offer",
+      );
+    },
+    onSuccess: async (data) => {
+      await queryClient.invalidateQueries({ queryKey: ["offers"] });
+
+      setSuccess(data.message || "Offer added successfully.");
+      setStoreId("");
+      productSearch.reset();
+      setProductDraft((draft) => ({
+        ...emptyProductDraft(),
+        category_id: draft.category_id,
+        unit: draft.unit,
+      }));
+      setTitle("");
+      setDescription("");
+      setOriginalPrice("");
+      setDiscountedPrice("");
+      setExpiresAt("");
+    },
+    onError: (submitError: unknown) => {
+      setError(
+        submitError instanceof Error
+          ? submitError.message
+          : "Unable to create offer.",
+      );
+    },
+  });
+
+  const isSubmitting = createOfferMutation.isPending;
 
   function chooseProduct(product: Product): void {
     productSearch.selectProduct(product);
@@ -141,15 +182,10 @@ export default function AddOfferContent() {
     setSuccess("");
   }
 
-  async function submitOffer(event: FormEvent<HTMLFormElement>) {
+  function submitOffer(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
     setError("");
     setSuccess("");
-
-    if (!api) {
-      setError("The API URL is not configured.");
-      return;
-    }
 
     if (!isNewProduct && !productSearch.selectedProduct) {
       setError("Select an existing product or add a new one.");
@@ -192,7 +228,7 @@ export default function AddOfferContent() {
       1,
       Math.round(((original - discounted) / original) * 100),
     );
-    const product = productSearch.selectedProduct
+    const product: CreateOfferInput["product"] = productSearch.selectedProduct
       ? {
           exists: true,
           id: productSearch.selectedProduct.id,
@@ -219,44 +255,7 @@ export default function AddOfferContent() {
       discount_percent: discountPercent,
     };
 
-    setIsSubmitting(true);
-
-    try {
-      const response = await fetch(`${api}/api/offers/create`, {
-        method: "POST",
-        headers: getRequestHeaders(),
-        body: JSON.stringify(body),
-      });
-      const data = await readResponse<CreateOfferResponse>(
-        response,
-        "Unable to create offer",
-      );
-
-      // after the successful requerst reset the cache to udate the offer list
-      await queryClient.invalidateQueries({ queryKey: ["offers"] });
-
-      setSuccess(data.message || "Offer added successfully.");
-      setStoreId("");
-      productSearch.reset();
-      setProductDraft((draft) => ({
-        ...emptyProductDraft(),
-        category_id: draft.category_id,
-        unit: draft.unit,
-      }));
-      setTitle("");
-      setDescription("");
-      setOriginalPrice("");
-      setDiscountedPrice("");
-      setExpiresAt("");
-    } catch (submitError: unknown) {
-      setError(
-        submitError instanceof Error
-          ? submitError.message
-          : "Unable to create offer.",
-      );
-    } finally {
-      setIsSubmitting(false);
-    }
+    createOfferMutation.mutate(body);
   }
 
   return (
