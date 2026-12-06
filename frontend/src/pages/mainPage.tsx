@@ -1,7 +1,6 @@
 import {
   MapPin,
   UserRoundArrowLeft,
-  ChevronDown,
   House,
   Search,
   MapPinned,
@@ -9,12 +8,7 @@ import {
   SquarePlus,
 } from "lucide-react";
 
-import {
-  Link,
-  Outlet,
-  useLocation,
-  useNavigate,
-} from "react-router-dom";
+import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 
 import { useState } from "react";
 
@@ -34,9 +28,8 @@ export default function MainPage() {
   return (
     <div className="flex h-dvh max-h-dvh w-full min-w-0 flex-col overflow-hidden bg-[#e9eee8]">
       {/* Header */}
-      <header className="flex h-[64px] min-h-[64px] w-full min-w-0 shrink-0 items-center justify-between gap-3 bg-white px-3 py-2 sm:h-[76px] sm:min-h-[76px] sm:px-6 lg:px-10">
-        <div className="flex min-w-0 flex-col">
-
+      <header className="flex h-16 min-h-16 w-full min-w-0 shrink-0 items-center justify-between gap-3 bg-white px-3 py-2 sm:h-19 sm:min-h-19 sm:px-6 lg:px-10">
+        <div className="flex min-w-0 flex-col scale-90 mt-1">
           {/* Clickable DealMap logo */}
           <Link
             to="/main/home"
@@ -49,21 +42,13 @@ export default function MainPage() {
                 className="h-5 w-5 text-white sm:h-6 sm:w-6"
               />
             </div>
-            <h1 className="text-xl font-bold ml-2">
-              Deal<span className="text-green-700">Map</span>
-            </h1>
+            <div className="flex flex-col  ml-2">
+              <h1 className="text-xl font-bold">
+                Deal<span className="text-green-700">Map</span>
+              </h1>
+              <p className="font-medium">Klapėda</p>
+            </div>
           </Link>
-
-          {/* Location */}
-          <div className="mt-1 flex min-w-0 items-center gap-1 pl-1 text-xs text-gray-600 sm:text-sm">
-            <p className="min-w-0 truncate">
-              <span className="font-semibold text-[#26332a]">
-                Klaipėda
-              </span>
-              {" — near me"}
-            </p>
-            <ChevronDown className="scale-80 mt-1" />
-          </div>
         </div>
 
         {/* Logout */}

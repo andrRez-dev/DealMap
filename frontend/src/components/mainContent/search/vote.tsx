@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ThumbsDown, ThumbsUp } from "lucide-react";
 import { getRequestHeaders, readResponse } from "../../shared/api";
 import { useQueryClient } from "@tanstack/react-query";
@@ -30,9 +30,8 @@ export default function Vote({
 }: VoteProps) {
   const [submittedVote, setSubmittedVote] = useState<VoteValue | null>(myVote);
   const [error, setError] = useState("");
-  // const [isSubmitting, setIsSubmitting] = useState(false);
   const [worksCount, setWorksCount] = useState(worksVotes);
-  const [expiredCount, setExpiredCunt] = useState(expiredVotes);
+  const [expiredCount, setExpiredCount] = useState(expiredVotes);
 
   const queryClient = useQueryClient();
 
@@ -66,20 +65,26 @@ export default function Vote({
         throw new Error("The server returned an invalid vote.");
       }
 
-      await queryClient.invalidateQueries({ queryKey: ["offers"] });
-
       setSubmittedVote(data.vote);
       setWorksCount(data.votes.works);
-      setExpiredCunt(data.votes.expired);
+      setExpiredCount(data.votes.expired);
+
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["offers"] }),
+        queryClient.invalidateQueries({ queryKey: ["favorites"] }),
+      ]);
     } catch (error: unknown) {
       setError(
         error instanceof Error ? error.message : "Unable to make a vote",
       );
     }
-    // finally {
-    //   setIsSubmitting(false);
-    // }
   }
+
+  useEffect(() => {
+    setSubmittedVote(myVote);
+    setWorksCount(worksVotes);
+    setExpiredCount(expiredVotes);
+  }, [myVote, worksVotes, expiredVotes]);
 
   return (
     <div className="flex flex-col gap-3 border-t border-[#edf0eb] pt-4 sm:flex-row sm:items-center sm:justify-between">

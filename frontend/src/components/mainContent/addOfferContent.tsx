@@ -29,7 +29,7 @@ async function loadCategories(): Promise<Category[]> {
   );
 
   if (!Array.isArray(data.categories)) {
-    throw new Error("The server did not return a list of categories.");
+    throw new Error("The server did not return a list of categories");
   }
 
   return data.categories;

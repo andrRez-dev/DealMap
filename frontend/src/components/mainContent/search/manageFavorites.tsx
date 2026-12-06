@@ -1,12 +1,7 @@
 import { Heart } from "lucide-react";
-import {
-  QueryClient,
-  useMutation,
-  useQueries,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { getRequestHeaders, readResponse } from "../../shared/api";
-import { use, useEffect, useEffectEvent, useState } from "react";
+import { useEffect, useState } from "react";
 
 type Favorites = {
   status: string;
@@ -36,7 +31,7 @@ export default function ManageFavorites({ offerId }: Props) {
       const api = import.meta.env.VITE_API_URL;
 
       if (!api) {
-        throw new Error("API url is not configured");
+        throw new Error("API URL is not configured");
       }
 
       const response = await fetch(`${api}/api/favorites/store`, {
@@ -62,7 +57,7 @@ export default function ManageFavorites({ offerId }: Props) {
       const api = import.meta.env.VITE_API_URL;
 
       if (!api) {
-        throw new Error("API url is not configured");
+        throw new Error("API URL is not configured");
       }
 
       const response = await fetch(`${api}/api/favorites/delete`, {

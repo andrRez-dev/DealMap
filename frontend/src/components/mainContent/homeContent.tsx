@@ -82,7 +82,7 @@ export default function HomeContent() {
     .slice(0, 3);
 
   return (
-    <div className="mx-auto flex w-full min-w-0 max-w-7xl flex-col gap-6 px-3 py-5 sm:px-6 sm:py-6 lg:flex-row lg:gap-6 lg:px-8 lg:py-3">
+    <div className="mx-auto flex w-full min-w-0 max-w-7xl flex-col gap-6 px-3 py-5 sm:px-6 sm:py-6 lg:flex-row lg:gap-15 lg:px-8 lg:py-3">
       <div className="w-full min-w-0 lg:flex-1">
         <p className="text-gray-700">
           {dateLabel.weekday}, {dateLabel.dayAndMonth}
@@ -98,7 +98,7 @@ export default function HomeContent() {
 
         {/* TEMPORARY MAP EXAMPLE */}
         <Link to="/main/map" className="block" aria-label="Open deals map">
-          <div className="relative mt-3 h-[220px] w-full min-w-0 overflow-hidden rounded-[19px] border border-[#dce7d8] bg-[#e3eddf] shadow-lg cursor-pointer sm:h-[260px] lg:h-[300px]">
+          <div className="relative mt-3 h-55 w-full min-w-0 overflow-hidden rounded-[19px] border border-[#dce7d8] bg-[#e3eddf] shadow-lg cursor-pointer sm:h-65 lg:h-75">
             <svg
               viewBox="0 0 360 190"
               preserveAspectRatio="none"
@@ -172,7 +172,7 @@ export default function HomeContent() {
         </Link>
       </div>
 
-      <div className="flex w-full min-w-0 flex-col lg:flex-1">
+      <div className="flex w-full min-w-0 flex-col lg:flex-1 mt-4">
         <Link
           to="/main/search"
           state={{ focusSearch: true }}
@@ -241,7 +241,7 @@ export default function HomeContent() {
                   </div>
 
                   {offer.store_name && (
-                    <div className="mt-1 break-words text-[10px] text-[#7a857e] sm:text-xs">
+                    <div className="mt-1 wrap-break-words text-[10px] text-[#7a857e] sm:text-xs">
                       {offer.store_name}
                       {offer.store_address ? ` · ${offer.store_address}` : ""}
                       {offer.store_city ? ` · ${offer.store_city}` : ""}
@@ -256,7 +256,7 @@ export default function HomeContent() {
                   )}
                 </div>
 
-                <div className="min-w-0 break-words text-right">
+                <div className="min-w-0 wrap-break-words text-right">
                   <strong className="text-[15px] tracking-[-.4px] min-[900px]:text-[17px]">
                     €{offer.discounted_price}
                   </strong>

@@ -1,73 +1,80 @@
-import { Heart, LoaderCircle } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { getRequestHeaders, readResponse } from "../shared/api";
+import OfferCard from "./search/OfferCard";
+import { type Offer } from "../shared/types";
 
-const skeletonItems = [0, 1, 2];
+type FavoritesResponse = {
+  favorites: Offer[];
+};
 
-function SkeletonBlock({ className }: { className: string }) {
-  return (
-    <div
-      aria-hidden="true"
-      className={`animate-pulse rounded-lg bg-[#e2e9df] motion-reduce:animate-none ${className}`}
-    />
+async function fetchFavorites() {
+  const api = import.meta.env.VITE_API_URL;
+
+  if (!api) {
+    throw new Error("API URL is not configured");
+  }
+
+  const response = await fetch(`${api}/api/favorites/get`, {
+    headers: getRequestHeaders(),
+  });
+
+  const data = await readResponse<FavoritesResponse>(
+    response,
+    "Unable to fetch favorite offers",
   );
+
+  if (!Array.isArray(data.favorites)) {
+    throw new Error("The server did not return a list of favorite offers");
+  }
+
+  return data.favorites;
 }
 
 export default function FavoriteContent() {
+  const {
+    data: favorites = [],
+    isPending,
+    error,
+  } = useQuery({
+    queryKey: ["favorites"],
+    queryFn: () => fetchFavorites(),
+  });
+
   return (
-    <section
-      aria-busy="true"
-      aria-label="Favorite deals"
-      className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5 py-6 md:px-8 md:py-7 xl:px-10"
-    >
-      <div className="flex w-full min-w-0 flex-col gap-5">
-        <div className="mb-1 flex items-end justify-between">
-          <div>
-            <h2 className="text-lg font-semibold text-[#26332a]">
-              Your favorites
-            </h2>
-            <p className="mt-0.5 text-xs text-[#7a857e]">
-              Your saved deals are on their way
-            </p>
-          </div>
-          <span
-            role="status"
-            className="mb-0.5 flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-medium text-[#68766c] shadow-sm"
-          >
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-green-600 motion-reduce:animate-none" />
-            Loading favorites
-          </span>
-        </div>
+    <div className="h-full flex-1 overflow-y-auto p-6 sm:px-6 lg:px-10">
+      <h2 className="text-xl font-semibold text-[#26332a]">Your favorites</h2>
+      <p className="mt-0.5 text-md text-[#7a857e] mb-5">
+        Your saved deals are on their way
+      </p>
 
-        {skeletonItems.map((item) => (
-          <article
-            key={item}
-            aria-hidden="true"
-            className="grid grid-cols-[64px_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border border-[#e9eee7] bg-white p-3.5 shadow-[0_5px_18px_#263c2a0a] md:grid-cols-[76px_minmax(0,1fr)_auto] md:gap-4 md:p-4"
-          >
-            <SkeletonBlock className="h-16 w-16 rounded-xl md:h-19 md:w-19" />
-            <div className="flex min-w-0 flex-col gap-2.5">
-              <SkeletonBlock className="h-4 w-3/4" />
-              <SkeletonBlock className="h-3 w-1/2" />
-              <SkeletonBlock className="h-3 w-2/3" />
-            </div>
-            <div className="flex flex-col items-end gap-2.5">
-              <SkeletonBlock className="h-4 w-14" />
-              <SkeletonBlock className="h-3 w-10" />
-              <Heart
-                aria-hidden="true"
-                className="h-4 w-4 fill-[#e2e9df] text-[#e2e9df]"
-              />
-            </div>
-          </article>
+      {isPending && (
+        <p
+          className="rounded-xl border border-[#e3eae0] bg-white p-5 text-sm text-gray-500 shadow-sm"
+          role="status"
+        >
+          Loading offers…
+        </p>
+      )}
+      {error?.message && (
+        <p
+          className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+          role="alert"
+        >
+          {error.message}
+        </p>
+      )}
+
+      {!isPending && !error?.message && favorites.length === 0 && (
+        <p className="rounded-xl border border-dashed border-[#d9e3d6] bg-white p-8 text-center text-sm text-gray-500">
+          No offers available yet.
+        </p>
+      )}
+
+      <ul className="grid flex-1 w-full grid-cols-1 gap-3">
+        {favorites.map((offer) => (
+          <OfferCard key={offer.id} offer={offer} />
         ))}
-
-        <div className="mt-1 flex items-center justify-center gap-2 rounded-2xl border border-dashed border-[#d9e3d6] py-4 text-xs text-[#77837a]">
-          <LoaderCircle
-            aria-hidden="true"
-            className="h-4 w-4 animate-spin text-green-700 motion-reduce:animate-none"
-          />
-          Loading your saved deals
-        </div>
-      </div>
-    </section>
+      </ul>
+    </div>
   );
 }

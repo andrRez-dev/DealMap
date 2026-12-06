@@ -79,14 +79,14 @@ export default function SearchContent() {
   }, [location.state]);
 
   return (
-    <section className="h-full flex-1 overflow-y-auto px-4 py-6 sm:px-6 lg:px-10 overflow-hidden">
+    <section className="h-full flex-1 overflow-y-auto p-6 sm:px-6 lg:px-10">
       <div className="w-full">
         <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
-            <h2 className="text-3xl font-semibold tracking-tight text-[#26332a]">
+            <h2 className="text-xl font-semibold tracking-tight text-[#26332a]">
               Deals near you
             </h2>
-            <p className="mt-1 text-lg text-[#7a857e]">
+            <p className="mt-1 text-md text-[#7a857e]">
               Find your next great deal
             </p>
           </div>
