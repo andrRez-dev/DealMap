@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { getRequestHeaders, readResponse } from "../shared/api";
-import OfferCard from "./search/OfferCard";
+import OfferCard from "../shared/offerCard/OfferCard";
 import { type Offer } from "../shared/types";
 
 type FavoritesResponse = {

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { ThumbsDown, ThumbsUp } from "lucide-react";
-import { getRequestHeaders, readResponse } from "../../shared/api";
+import { getRequestHeaders, readResponse } from "../../api";
 import { useQueryClient } from "@tanstack/react-query";
 
 type VoteResponse = {
@@ -22,7 +22,7 @@ type VoteProps = {
 
 type VoteValue = "works" | "expired";
 
-export default function Vote({
+export default function ManageVotes({
   offerId,
   myVote,
   worksVotes,

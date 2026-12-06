@@ -4,7 +4,7 @@ import { ChevronDown, Tags } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 
 type CategoriesResponse = {
-  categories?: Category[];
+  categories: Category[];
 };
 
 type CategorySelectProps = {
@@ -54,7 +54,7 @@ export default function CategorySelect({
         className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[#68766c]"
       >
         <span className="grid h-7 w-7 place-items-center rounded-lg bg-[#edf4eb] text-green-800">
-          <Tags aria-hidden="true" className="h-4 w-4" />
+          <Tags className="h-4 w-4" />
         </span>
         Filter offers by category
       </label>
@@ -74,11 +74,6 @@ export default function CategorySelect({
               localStorage.removeItem("selectedCategory");
             }
           }}
-          aria-describedby={
-            error || isPending || categories.length === 0
-              ? "offer-category-filter-help"
-              : undefined
-          }
         >
           <option value="">All categories</option>
           {categories.map((category) => (
@@ -87,10 +82,7 @@ export default function CategorySelect({
             </option>
           ))}
         </select>
-        <ChevronDown
-          aria-hidden="true"
-          className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#7a857e]"
-        />
+        <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#7a857e]" />
       </div>
       {(isPending || error || categories.length === 0) && (
         <p

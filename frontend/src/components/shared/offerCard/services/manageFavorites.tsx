@@ -1,6 +1,6 @@
 import { Heart } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { getRequestHeaders, readResponse } from "../../shared/api";
+import { getRequestHeaders, readResponse } from "../../api";
 import { useEffect, useState } from "react";
 
 type Favorites = {

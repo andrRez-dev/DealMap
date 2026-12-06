@@ -1,7 +1,7 @@
 import { Clock3, MapPin, Tag } from "lucide-react";
-import { type Offer } from "../../shared/types";
-import Vote from "./vote";
-import ManageFavorites from "./manageFavorites";
+import { type Offer } from "../types";
+import ManageVotes from "./services/manageVotes";
+import ManageFavorites from "./services/manageFavorites";
 
 type Props = {
   offer: Offer;
@@ -66,7 +66,7 @@ export default function OfferCard({ offer }: Props) {
           {[offer.store_address, offer.store_city].filter(Boolean).join(", ")}
         </span>
       </div>
-      <Vote
+      <ManageVotes
         offerId={offer.id}
         myVote={offer.my_vote?.vote ?? null}
         worksVotes={offer.works_votes}
