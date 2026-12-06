@@ -18,62 +18,32 @@ export default function ManageFavorites({ offerId }: Props) {
     () => localStorage.getItem(`isFavorite:${offerId}`) === "true",
   );
 
-  function changeStatus() {
-    if (isFavorite) {
-      deleteFavorites.mutate();
-    } else {
-      postFavorites.mutate();
-    }
-  }
-
-  const postFavorites = useMutation({
-    mutationFn: async () => {
+  const handleFavorites = useMutation({
+    mutationFn: async (shouldBeFavorite: boolean) => {
       const api = import.meta.env.VITE_API_URL;
 
       if (!api) {
         throw new Error("API URL is not configured");
       }
 
-      const response = await fetch(`${api}/api/favorites/store`, {
-        method: "POST",
+      const action = shouldBeFavorite ? "store" : "delete";
+      const method = shouldBeFavorite ? "POST" : "DELETE";
+
+      const response = await fetch(`${api}/api/favorites/${action}`, {
+        method: method,
         headers: getRequestHeaders(),
         body: JSON.stringify({ offer_id: offerId }),
       });
 
       return readResponse<Favorites>(
         response,
-        "Unable to add offer to the favorites",
+        shouldBeFavorite
+          ? "Unable to add an offer to the favorites"
+          : "Unable to delete an offer from the favorites",
       );
     },
-    onSuccess: async () => {
-      setIsFavorite(true);
-
-      await queryClient.invalidateQueries({ queryKey: ["favorites"] });
-    },
-  });
-
-  const deleteFavorites = useMutation({
-    mutationFn: async () => {
-      const api = import.meta.env.VITE_API_URL;
-
-      if (!api) {
-        throw new Error("API URL is not configured");
-      }
-
-      const response = await fetch(`${api}/api/favorites/delete`, {
-        method: "DELETE",
-        headers: getRequestHeaders(),
-        body: JSON.stringify({ offer_id: offerId }),
-      });
-
-      return readResponse<Favorites>(
-        response,
-        "Unable to delete offer from the favorites",
-      );
-    },
-    onSuccess: async () => {
-      setIsFavorite(false);
-
+    onSuccess: async (_data, shouldBeFavorite) => {
+      setIsFavorite(shouldBeFavorite);
       await queryClient.invalidateQueries({ queryKey: ["favorites"] });
     },
   });
@@ -86,18 +56,18 @@ export default function ManageFavorites({ offerId }: Props) {
     <div>
       <button
         type="button"
-        disabled={postFavorites.isPending}
-        onClick={() => changeStatus()}
+        disabled={handleFavorites.isPending}
+        onClick={() => handleFavorites.mutate(!isFavorite)}
       >
         <Heart
           className={isFavorite ? "fill-red-500 text-white scale-125" : ""}
         />
       </button>
 
-      {postFavorites.error && (
+      {handleFavorites.error && (
         <p role="alert">
-          {postFavorites.error instanceof Error
-            ? postFavorites.error.message
+          {handleFavorites.error instanceof Error
+            ? handleFavorites.error.message
             : "Unable to add offer to the favorites"}
         </p>
       )}

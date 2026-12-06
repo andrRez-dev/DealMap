@@ -14,7 +14,7 @@ import {
 import { Link, useOutletContext } from "react-router-dom";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MapPin } from "lucide-react";
-import { fetchStores } from "../shared/getStores";
+import { fetchStores } from "../shared/fetchData";
 import type { Store } from "../shared/types";
 import "leaflet/dist/leaflet.css";
 

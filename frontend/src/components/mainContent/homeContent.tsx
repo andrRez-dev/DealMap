@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { SearchCode, Plus } from "lucide-react";
 import { Link } from "react-router-dom";
-import { fetchOffers } from "../shared/getStores";
+import { fetchOffers } from "../shared/fetchData";
 import { useQuery } from "@tanstack/react-query";
 
 function getCategoryEmoji(categoryName: string | null | undefined): string {
