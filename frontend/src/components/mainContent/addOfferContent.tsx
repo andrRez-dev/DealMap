@@ -259,9 +259,9 @@ export default function AddOfferContent() {
   }
 
   return (
-    <section className="h-full flex-1 overflow-y-auto px-5 py-6 md:px-8 md:py-7">
-      <div className="mx-auto w-full max-w-3xl rounded-2xl bg-white p-5 shadow-sm md:p-8">
-        <h2 className="text-xl font-semibold text-[#26332a]">Add an offer</h2>
+    <section className="min-h-full w-full min-w-0 px-3 py-4 sm:px-5 sm:py-6 md:px-8 md:py-7">
+      <div className="mx-auto w-full min-w-0 max-w-3xl rounded-xl bg-white p-3 shadow-sm sm:rounded-2xl sm:p-5 md:p-8">
+        <h2 className="text-lg font-semibold text-[#26332a] sm:text-xl">Add an offer</h2>
         <p className="mt-1 text-sm text-gray-500">
           Add a product, store, and discounted price.
         </p>

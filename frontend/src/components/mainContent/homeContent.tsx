@@ -82,23 +82,23 @@ export default function HomeContent() {
     .slice(0, 3);
 
   return (
-    <div className="mx-auto flex w-full min-w-0 max-w-7xl flex-col gap-6 px-3 py-5 sm:px-6 sm:py-6 lg:flex-row lg:gap-15 lg:px-8 lg:py-3">
+    <div className="mx-auto flex w-full min-w-0 max-w-7xl flex-col gap-4 px-3 py-4 sm:gap-6 sm:px-6 sm:py-6 lg:flex-row lg:gap-6 lg:px-8 lg:py-3">
       <div className="w-full min-w-0 lg:flex-1">
         <p className="text-gray-700">
           {dateLabel.weekday}, {dateLabel.dayAndMonth}
         </p>
 
-        <h1 className="text-xl font-semibold mt-2">
+        <h1 className="mt-2 text-lg font-semibold leading-tight sm:text-xl lg:text-2xl">
           What's the good deal today ?
         </h1>
 
-        <div className="mt-7 flex flex-wrap items-center justify-between gap-3 lg:mt-5">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 sm:mt-5">
           <p className="text-lg font-medium">Deals nearby</p>
         </div>
 
         {/* TEMPORARY MAP EXAMPLE */}
         <Link to="/main/map" className="block" aria-label="Open deals map">
-          <div className="relative mt-3 h-55 w-full min-w-0 overflow-hidden rounded-[19px] border border-[#dce7d8] bg-[#e3eddf] shadow-lg cursor-pointer sm:h-65 lg:h-75">
+          <div className="relative mt-3 h-[190px] w-full min-w-0 cursor-pointer overflow-hidden rounded-[19px] border border-[#dce7d8] bg-[#e3eddf] shadow-lg sm:h-[260px] lg:h-[300px]">
             <svg
               viewBox="0 0 360 190"
               preserveAspectRatio="none"
@@ -172,7 +172,7 @@ export default function HomeContent() {
         </Link>
       </div>
 
-      <div className="flex w-full min-w-0 flex-col lg:flex-1 mt-4">
+      <div className="flex w-full min-w-0 flex-col lg:mt-4 lg:flex-1">
         <Link
           to="/main/search"
           state={{ focusSearch: true }}
@@ -188,7 +188,7 @@ export default function HomeContent() {
           </div>
         </Link>
 
-        <div className="mt-7 flex flex-wrap items-center justify-between gap-3 lg:mt-5">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 sm:mt-5">
           <p className="text-lg font-medium">Available offers</p>
 
           <Link to="/main/search">
@@ -236,7 +236,7 @@ export default function HomeContent() {
                 </div>
 
                 <div className="min-w-0">
-                  <div className="overflow-hidden text-ellipsis whitespace-nowrap text-[13px] font-bold min-[900px]:text-[15px]">
+                  <div className="line-clamp-2 wrap-break-word text-sm font-bold leading-tight sm:text-base">
                     {offer.title || offer.product_name}
                   </div>
 
@@ -285,7 +285,7 @@ export default function HomeContent() {
 
         <Link
           to="/main/add"
-          className="ml-auto mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-green-950 px-5 font-medium text-white transition-colors hover:bg-green-800 sm:w-auto"
+          className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-green-950 px-5 font-medium text-white transition-colors hover:bg-green-800 lg:ml-auto lg:w-auto"
         >
           <Plus className="mr-2 scale-95 text-lime-300" />
           Add Deal

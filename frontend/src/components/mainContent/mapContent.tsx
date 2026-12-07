@@ -155,24 +155,24 @@ export default function MapContent() {
   return (
     <section
       aria-label="Interactive map"
-      className="relative h-full min-h-0 p-3 md:p-4"
+      className="relative isolate h-full w-full min-h-0 min-w-0 p-2 sm:p-3 md:p-4"
     >
       {error && (
         <p
-          className="absolute left-6 top-6 z-1000 rounded-lg bg-white px-4 py-3 text-sm text-red-700 shadow"
+          className="absolute left-4 right-16 top-4 z-1000 wrap-anywhere rounded-lg bg-white px-3 py-2 text-xs text-red-700 shadow sm:left-6 sm:top-6 sm:text-sm"
           role="alert"
         >
           {error.message}
         </p>
       )}
       {!error && !isLoading && stores.length === 0 && (
-        <p className="absolute left-6 top-6 z-1000 rounded-lg bg-white px-4 py-3 text-sm text-gray-700 shadow">
+        <p className="absolute left-4 right-16 top-4 z-1000 rounded-lg bg-white px-3 py-2 text-xs text-gray-700 shadow sm:left-6 sm:top-6 sm:text-sm">
           No stores with valid coordinates found.
         </p>
       )}
       {locationError && (
         <p
-          className="absolute right-6 bottom-6 z-1000 rounded-lg bg-white px-4 py-3 text-sm text-gray-700 shadow"
+          className="absolute bottom-10 right-4 left-4 z-1000 wrap-anywhere rounded-lg bg-white px-3 py-2 text-xs text-gray-700 shadow sm:right-6 sm:left-auto sm:max-w-xs sm:text-sm"
           role="status"
         >
           {locationError}
@@ -183,7 +183,7 @@ export default function MapContent() {
         zoom={mapView?.zoom ?? initialMapZoom}
         scrollWheelZoom
         zoomControl={false}
-        className="h-full min-h-0 w-full overflow-hidden rounded-[20px] border border-[#d9e4d7] shadow-[0_8px_24px_#263c2a0a]"
+        className="h-full min-h-0 w-full min-w-0 overflow-hidden rounded-xl border border-[#d9e4d7] shadow-[0_8px_24px_#263c2a0a] sm:rounded-[20px]"
       >
         <ZoomControl position="topright" />
         <CaptureMapView onChange={setMapView} />
@@ -216,20 +216,20 @@ export default function MapContent() {
               mouseover: (event) => event.target.openPopup(),
             }}
           >
-            <Popup>
+            <Popup minWidth={160} maxWidth={240}>
               <strong>{store.name}</strong>
               {store.address && <div>{store.address}</div>}
               <div>{store.city}</div>
               <Link
                 to={`/main/add?store=${encodeURIComponent(store.id)}`}
-                className="mt-2 inline-block rounded bg-green-700 px-3 py-1.5 text-sm font-medium text-white no-underline hover:bg-green-800 cursor-pointer"
+                className="mt-2 flex min-h-10 w-full cursor-pointer items-center justify-center rounded-lg bg-green-700 px-3 py-2 text-sm font-medium text-white no-underline hover:bg-green-800"
                 style={{ color: "#fff" }}
               >
                 Add offer
               </Link>
               <Link
                 to={`/main/search?store=${encodeURIComponent(store.id)}`}
-                className="ml-2 mt-2 inline-block rounded bg-green-700 px-3 py-1.5 text-sm font-medium text-white no-underline hover:bg-green-800 cursor-pointer"
+                className="mt-2 flex min-h-10 w-full cursor-pointer items-center justify-center rounded-lg bg-green-700 px-3 py-2 text-sm font-medium text-white no-underline hover:bg-green-800"
                 style={{ color: "#fff" }}
               >
                 See offers

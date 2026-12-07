@@ -47,7 +47,7 @@ export function FindOfferByName({ offers }: Props) {
 
   return (
     <>
-      <div className="relative w-full">
+      <div className="relative w-full min-w-0">
         <input
           ref={searchInputRef}
           type="text"
@@ -55,7 +55,7 @@ export function FindOfferByName({ offers }: Props) {
           maxLength={40}
           value={searchProduct}
           onChange={(event) => setSearchProduct(event.target.value)}
-          className="my-5 h-13 w-full rounded-lg border border-gray-300 bg-white px-3 pl-12 text-sm focus:border-green-700 focus:outline-none focus:ring-2 focus:ring-green-700/15"
+          className="my-4 h-12 w-full min-w-0 rounded-lg border border-gray-300 bg-white py-3 pl-11 pr-3 text-base focus:border-green-700 focus:outline-none focus:ring-2 focus:ring-green-700/15 sm:my-5 sm:h-13"
           placeholder="Search for a product"
         />
         <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
@@ -67,7 +67,7 @@ export function FindOfferByName({ offers }: Props) {
         </p>
       )}
 
-      <ul className="grid w-full grid-cols-1 gap-3">
+      <ul className="grid w-full min-w-0 grid-cols-1 gap-2 sm:gap-3">
         {filteredOffers.map((offer) => (
           <OfferCard key={offer.id} offer={offer} />
         ))}

@@ -10,6 +10,7 @@ export default function InfoPage() {
         <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6 md:min-h-20 lg:px-8">
           <Link
             to="/"
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
             className="shrink-0 text-xl font-bold sm:text-2xl"
           >
             Deal<span className="text-green-400">Map</span>
@@ -54,7 +55,7 @@ export default function InfoPage() {
               LOCAL DEALS IN ONE PLACE
             </div>
 
-            <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold leading-[1.05] mt-7">
+            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold leading-[1.05] mt-5 sm:mt-7">
               Spend less.
               <span className="block text-green-400">Find more.</span>
             </h1>
@@ -89,8 +90,8 @@ export default function InfoPage() {
             </div>
           </div>
 
-          <div className="relative min-h-125 flex items-center justify-center">
-            <div className="absolute w-105 h-105 rounded-full bg-green-900/50 border border-green-700 overflow-hidden">
+          <div className="relative min-w-0 min-h-[340px] sm:min-h-[420px] lg:min-h-[500px] flex items-center justify-center">
+            <div className="absolute w-full max-w-[420px] aspect-square rounded-full bg-green-900/50 border border-green-700 overflow-hidden">
               <div className="absolute top-1/3 w-full h-5 bg-green-800/60 rotate-12" />
               <div className="absolute top-2/3 w-full h-5 bg-green-800/60 -rotate-12" />
               <div className="absolute left-1/3 h-full w-5 bg-green-800/60 rotate-12" />
@@ -382,7 +383,7 @@ export default function InfoPage() {
               Create your DealMap account and discover discounts near you.
             </p>
 
-            <div className="flex justify-center gap-3 mt-8">
+            <div className="flex flex-col sm:flex-row justify-center gap-3 mt-8">
               <Link
                 to="/register"
                 className="bg-white text-black px-7 py-3 rounded-md font-medium hover:bg-gray-300 transition-all"

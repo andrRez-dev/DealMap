@@ -1,6 +1,7 @@
 import { useState, type SubmitEvent } from "react";
 import RegisterImg from "../components/images/registerImg.png";
 import { Link, useNavigate } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
 
 export default function Register() {
   const [error, setError] = useState("");
@@ -56,32 +57,46 @@ export default function Register() {
   }
 
   return (
-    <div className="flex items-center justify-center w-full h-full bg-green-950">
-      <div className="flex flex-row justify-between w-220 h-130 rounded-xl">
+    <div className="relative flex min-h-dvh w-full min-w-0 flex-col bg-green-950 px-3 py-4 sm:px-6 sm:py-6 lg:px-8">
+      {/* Back to Home */}
+      <Link
+        to="/"
+        className="inline-flex min-h-10 shrink-0 self-start items-center justify-center gap-2 rounded-lg bg-white px-3 py-2 text-xs font-semibold text-green-900 shadow-md transition-colors hover:bg-green-100 sm:px-4 sm:text-sm"
+  >
+      <ArrowLeft
+        aria-hidden="true"
+        className="h-4 w-4 sm:h-[18px] sm:w-[18px]"
+    />
+    Back to Home
+  </Link>
+
+  {/* Auth card wrapper */}
+  <div className="flex w-full min-w-0 flex-1 items-center justify-center py-4 sm:py-6">
+      <div className="mx-auto flex w-full min-w-0 max-w-[880px] overflow-hidden rounded-xl shadow-2xl">
         {/* image */}
-        <div className="w-1/2">
+        <div className="relative hidden min-w-0 md:block md:w-1/2">
           <img
             src={RegisterImg}
             alt="background image for auth page"
-            className="h-full w-full rounded-l-xl object-cover"
+            className="absolute inset-0 h-full w-full object-cover"
           />
         </div>
 
         {/* form */}
-        <div className="flex flex-col justify-start items-center bg-gray-900 w-1/2 rounded-r-xl text-white border border-white">
-          <h1 className="text-xl font-semibold mt-8">Create an account</h1>
-          <p className="text-base text-gray-300 mt-2">
+        <div className="flex w-full min-w-0 flex-col items-center border border-white bg-gray-900 px-4 py-6 text-white sm:px-6 md:w-1/2 lg:px-8">
+          <h1 className="text-center text-xl font-semibold sm:text-2xl">Create an account</h1>
+          <p className="mt-2 text-center text-sm text-gray-300 sm:text-base">
             Enter your information below
           </p>
 
-          <form className="flex flex-col mt-9" onSubmit={register}>
+          <form className="mt-5 flex w-full min-w-0 max-w-[320px] flex-col" onSubmit={register}>
             <label htmlFor="fullname">Full Name</label>
             <input
               type="text"
               id="fullname"
               name="name"
               placeholder="Name Surname"
-              className="border border-gray-300 p-1 px-2 w-80 rounded-md mt-1"
+              className="mt-1 w-full min-w-0 rounded-md border border-gray-300 px-3 py-2.5 text-base outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/30"
               required
             />
 
@@ -93,7 +108,7 @@ export default function Register() {
               id="email"
               name="email"
               placeholder="username@example.com"
-              className="border border-gray-300 p-1 px-2 w-80 rounded-md mt-1"
+              className="mt-1 w-full min-w-0 rounded-md border border-gray-300 px-3 py-2.5 text-base outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/30"
               required
             />
 
@@ -105,34 +120,35 @@ export default function Register() {
               id="password"
               name="password"
               placeholder="**********"
-              className="border border-gray-300 p-1 px-2 w-80 rounded-md mt-1"
+              className="mt-1 w-full min-w-0 rounded-md border border-gray-300 px-3 py-2.5 text-base outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/30"
               required
             />
             <button
               type="submit"
               disabled={loading}
-              className="bg-white text-black mt-5 p-1 rounded-md hover:bg-gray-300 cursor-pointer transition-all font-medium"
+              className="mt-5 min-h-11 w-full cursor-pointer rounded-md bg-white px-4 py-2.5 font-medium text-black transition-colors hover:bg-gray-300 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading ? "Creating an account" : "Create"}
             </button>
           </form>
 
           {error ? (
-            <p className="h-5 text-red-500 font-medium mt-4 w-90" role="alert">
+            <p className="mt-4 w-full max-w-[320px] break-words text-center text-sm font-medium text-red-400" role="alert">
               {error}
             </p>
           ) : (
             <div className="h-5 w-5 mt-4" />
           )}
 
-          <p className="text-sm text-gray-300 mt-14">
+          <p className="mt-5 max-w-full text-center text-sm text-gray-300">
             Already have an account?{" "}
             <Link to="/login" className="text-white underline cursor-pointer">
               Log in
             </Link>
           </p>
+            </div>
+          </div>
         </div>
       </div>
-    </div>
   );
 }

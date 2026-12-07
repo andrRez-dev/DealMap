@@ -21,7 +21,7 @@ export default function CategorySelect({
   });
 
   return (
-    <div className="w-70 rounded-2xl border border-[#e5ebe2] bg-white p-2 shadow-[0_4px_16px_#263c2a0a]">
+    <div className="w-full min-w-0 rounded-2xl border border-[#e5ebe2] bg-white p-2 shadow-[0_4px_16px_#263c2a0a] lg:w-64 xl:w-70">
       <label
         htmlFor="offer-category-filter"
         className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[#68766c]"
@@ -34,7 +34,7 @@ export default function CategorySelect({
       <div className="relative">
         <select
           id="offer-category-filter"
-          className="w-full truncate appearance-none rounded-xl border border-[#dfe7dc] bg-[#fbfcfa] py-2.5 pl-3 pr-10 text-sm font-medium text-[#26332a] outline-none transition focus:border-green-700 focus:ring-2 focus:ring-green-700/15 disabled:cursor-not-allowed disabled:opacity-60"
+          className="w-full truncate appearance-none rounded-xl border border-[#dfe7dc] bg-[#fbfcfa] py-2.5 pl-3 pr-10 text-base font-medium sm:text-sm text-[#26332a] outline-none transition focus:border-green-700 focus:ring-2 focus:ring-green-700/15 disabled:cursor-not-allowed disabled:opacity-60"
           disabled={isPending || Boolean(error) || categories.length === 0}
           value={selectedCategory}
           onChange={(event) => {
