@@ -2,6 +2,9 @@ import type { ProductDraft, Product } from "../types";
 import { type Category } from "../../../shared/types";
 import type useProductSearch from "../useProductSearch";
 import { fieldClassName, labelClassName } from "../formStyles";
+import ProductBarcodeField, {
+  type BarcodeSearchResult,
+} from "./ProductBarcodeField";
 
 type Props = {
   categories: Category[];
@@ -11,6 +14,8 @@ type Props = {
   onProductDraftChange: (changes: Partial<ProductDraft>) => void;
   productSearch: ReturnType<typeof useProductSearch>;
   onSelectProduct: (product: Product) => void;
+  onBarcodeProductFound: (result: BarcodeSearchResult, barcode: string) => void;
+  onBarcodeSearchStateChange: (isSearching: boolean) => void;
 };
 
 export default function ProductFields({
@@ -21,17 +26,19 @@ export default function ProductFields({
   onProductDraftChange,
   productSearch,
   onSelectProduct,
+  onBarcodeProductFound,
+  onBarcodeSearchStateChange,
 }: Props) {
   return (
     <>
       <div>
         <p className={labelClassName}>Product</p>
-        <div className="mt-2 flex gap-2">
+        <div className="mt-2 grid grid-cols-2 gap-2">
           <button
             type="button"
             aria-pressed={!isNewProduct}
             onClick={() => onModeChange(false)}
-            className={`rounded-lg px-4 py-2 text-sm font-medium ${
+            className={`min-h-11 min-w-0 rounded-lg px-2 py-2 text-sm font-medium sm:px-4 ${
               !isNewProduct
                 ? "bg-green-700 text-white"
                 : "bg-gray-100 text-gray-700 hover:bg-gray-200"
@@ -43,7 +50,7 @@ export default function ProductFields({
             type="button"
             aria-pressed={isNewProduct}
             onClick={() => onModeChange(true)}
-            className={`rounded-lg px-4 py-2 text-sm font-medium ${
+            className={`min-h-11 min-w-0 rounded-lg px-2 py-2 text-sm font-medium sm:px-4 ${
               isNewProduct
                 ? "bg-green-700 text-white"
                 : "bg-gray-100 text-gray-700 hover:bg-gray-200"
@@ -55,7 +62,7 @@ export default function ProductFields({
       </div>
 
       {isNewProduct ? (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-2 md:gap-4">
           <label className={labelClassName}>
             Product name *
             <input
@@ -92,17 +99,12 @@ export default function ProductFields({
               </span>
             )}
           </label>
-          <label className={labelClassName}>
-            Barcode
-            <input
-              className={fieldClassName}
-              maxLength={13}
-              value={productDraft.barcode}
-              onChange={(event) =>
-                onProductDraftChange({ barcode: event.target.value })
-              }
-            />
-          </label>
+          <ProductBarcodeField
+            value={productDraft.barcode}
+            onChange={(barcode) => onProductDraftChange({ barcode })}
+            onProductFound={onBarcodeProductFound}
+            onSearchingChange={onBarcodeSearchStateChange}
+          />
         </div>
       ) : (
         <div>
@@ -140,7 +142,7 @@ export default function ProductFields({
                   <button
                     type="button"
                     onClick={() => onSelectProduct(product)}
-                    className="w-full px-3 py-2.5 text-left text-sm hover:bg-green-50"
+                    className="min-h-11 w-full min-w-0 wrap-anywhere px-3 py-2.5 text-left text-sm hover:bg-green-50"
                   >
                     {product.name}
                     {product.name_lt && (
@@ -164,17 +166,22 @@ export default function ProductFields({
             )}
           {productSearch.selectedProduct && (
             <p className="mt-2 text-sm text-green-800" role="status">
-              Selected product: {productSearch.selectedProduct.name} (
-              {productSearch.selectedProduct.unit})
+              Selected product: {productSearch.selectedProduct.name}
+              {productSearch.selectedProduct.unit &&
+                ` (${productSearch.selectedProduct.unit})`}
             </p>
           )}
         </div>
       )}
 
       {isNewProduct && (
-        <fieldset>
+        <fieldset className="min-w-0">
           <legend className={labelClassName}>Unit *</legend>
-          <div className="mt-2 flex gap-2" role="group" aria-label="Unit">
+          <div
+            className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3"
+            role="group"
+            aria-label="Unit"
+          >
             {[
               ["kg", "Kilogram"],
               ["l", "Liter"],
@@ -185,7 +192,7 @@ export default function ProductFields({
                 type="button"
                 aria-pressed={productDraft.unit === value}
                 onClick={() => onProductDraftChange({ unit: value })}
-                className={`rounded-lg border px-4 py-2 text-sm font-medium transition-colors ${
+                className={`min-h-11 min-w-0 rounded-lg border px-2 py-2 text-sm font-medium transition-colors sm:px-4 ${
                   productDraft.unit === value
                     ? "border-green-700 bg-green-700 text-white"
                     : "border-gray-300 bg-white text-gray-700 hover:bg-gray-100"

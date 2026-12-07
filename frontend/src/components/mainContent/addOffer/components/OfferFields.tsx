@@ -64,7 +64,7 @@ export default function OfferFields({
         )}
       </label>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-2 md:gap-4">
         <label className={labelClassName}>
           Offer title *
           <input
@@ -126,7 +126,7 @@ export default function OfferFields({
       <button
         type="submit"
         disabled={isSubmitting || !stores.length}
-        className="w-full rounded-lg bg-green-700 px-5 py-3 font-semibold text-white transition-colors hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-60"
+        className="min-h-12 w-full rounded-lg bg-green-700 px-4 py-3 text-base font-semibold text-white transition-colors hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {isSubmitting ? "Adding offer…" : "Add offer"}
       </button>

@@ -36,19 +36,19 @@ export default function SearchContent() {
   });
 
   return (
-    <section className="h-full flex-1 overflow-y-auto p-6 sm:px-6 lg:px-10">
-      <div className="w-full">
-        <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+    <section className="min-h-full w-full min-w-0 px-3 py-4 sm:px-6 sm:py-6 lg:px-10">
+      <div className="mx-auto w-full min-w-0 max-w-7xl">
+        <header className="flex min-w-0 flex-col justify-between gap-3 lg:flex-row lg:items-center">
           <div>
-            <h2 className="text-xl font-semibold tracking-tight text-[#26332a]">
+            <h2 className="text-lg font-semibold tracking-tight text-[#26332a] sm:text-xl lg:text-2xl">
               Deals near you
             </h2>
-            <p className="mt-1 text-md text-[#7a857e]">
+            <p className="mt-1 text-sm text-[#7a857e] sm:text-base">
               Find your next great deal
             </p>
           </div>
 
-          <div className="flex flex-row gap-5">
+          <div className="grid w-full min-w-0 grid-cols-1 gap-2 min-[400px]:grid-cols-2 sm:gap-3 lg:w-auto">
             <StoreSelect
               setSearchParams={setSearchParams}
               selectedStore={selectedStore}
