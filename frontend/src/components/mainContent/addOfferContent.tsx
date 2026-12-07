@@ -5,6 +5,7 @@ import { getRequestHeaders, readResponse } from "../shared/api";
 import { fetchCategories, fetchStores } from "../shared/fetchData";
 import OfferFields from "./addOffer/components/OfferFields";
 import ProductFields from "./addOffer/components/ProductFields";
+import type { BarcodeSearchResult } from "./addOffer/components/ProductBarcodeField";
 import useProductSearch from "./addOffer/useProductSearch";
 import type { ProductDraft, Product } from "./addOffer/types";
 
@@ -68,6 +69,7 @@ export default function AddOfferContent() {
   const preferredStoreId = searchParams.get("store");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [isBarcodeSearching, setIsBarcodeSearching] = useState(false);
   const queryClient = useQueryClient();
 
   const {
@@ -167,6 +169,37 @@ export default function AddOfferContent() {
     setError("");
   }
 
+  function handleBarcodeProductFound(
+    result: BarcodeSearchResult,
+    barcode: string,
+  ): void {
+    const name = result.name_lt?.trim() || result.name_en?.trim();
+    if (!name) {
+      throw new Error("The barcode search returned a product without a name.");
+    }
+
+    if (result.id != null) {
+      productSearch.selectProduct({
+        id: String(result.id),
+        name,
+        name_lt: result.name_lt ?? null,
+        category_id: result.category_id ?? "",
+        unit: "",
+      });
+      setIsNewProduct(false);
+      setTitle(name);
+      return;
+    }
+
+    setProductDraft((draft) => ({
+      ...draft,
+      barcode,
+      name,
+      category_id: result.category_id == null ? "" : String(result.category_id),
+    }));
+    setTitle(name);
+  }
+
   function changeProductMode(newProduct: boolean): void {
     if (newProduct === isNewProduct) {
       return;
@@ -261,7 +294,9 @@ export default function AddOfferContent() {
   return (
     <section className="min-h-full w-full min-w-0 px-3 py-4 sm:px-5 sm:py-6 md:px-8 md:py-7">
       <div className="mx-auto w-full min-w-0 max-w-3xl rounded-xl bg-white p-3 shadow-sm sm:rounded-2xl sm:p-5 md:p-8">
-        <h2 className="text-lg font-semibold text-[#26332a] sm:text-xl">Add an offer</h2>
+        <h2 className="text-lg font-semibold text-[#26332a] sm:text-xl">
+          Add an offer
+        </h2>
         <p className="mt-1 text-sm text-gray-500">
           Add a product, store, and discounted price.
         </p>
@@ -287,7 +322,10 @@ export default function AddOfferContent() {
           <p className="mt-6 text-sm text-gray-500">Loading form data…</p>
         ) : (
           <form className="mt-6 space-y-6" onSubmit={submitOffer}>
-            <fieldset disabled={isSubmitting} className="space-y-6">
+            <fieldset
+              disabled={isSubmitting || isBarcodeSearching}
+              className="space-y-6"
+            >
               <ProductFields
                 categories={categories}
                 isNewProduct={isNewProduct}
@@ -301,6 +339,8 @@ export default function AddOfferContent() {
                   }
                 }}
                 onSelectProduct={chooseProduct}
+                onBarcodeProductFound={handleBarcodeProductFound}
+                onBarcodeSearchStateChange={setIsBarcodeSearching}
               />
               <OfferFields
                 stores={stores}

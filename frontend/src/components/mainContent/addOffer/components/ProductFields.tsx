@@ -2,6 +2,9 @@ import type { ProductDraft, Product } from "../types";
 import { type Category } from "../../../shared/types";
 import type useProductSearch from "../useProductSearch";
 import { fieldClassName, labelClassName } from "../formStyles";
+import ProductBarcodeField, {
+  type BarcodeSearchResult,
+} from "./ProductBarcodeField";
 
 type Props = {
   categories: Category[];
@@ -11,6 +14,8 @@ type Props = {
   onProductDraftChange: (changes: Partial<ProductDraft>) => void;
   productSearch: ReturnType<typeof useProductSearch>;
   onSelectProduct: (product: Product) => void;
+  onBarcodeProductFound: (result: BarcodeSearchResult, barcode: string) => void;
+  onBarcodeSearchStateChange: (isSearching: boolean) => void;
 };
 
 export default function ProductFields({
@@ -21,6 +26,8 @@ export default function ProductFields({
   onProductDraftChange,
   productSearch,
   onSelectProduct,
+  onBarcodeProductFound,
+  onBarcodeSearchStateChange,
 }: Props) {
   return (
     <>
@@ -92,17 +99,12 @@ export default function ProductFields({
               </span>
             )}
           </label>
-          <label className={labelClassName}>
-            Barcode
-            <input
-              className={fieldClassName}
-              maxLength={13}
-              value={productDraft.barcode}
-              onChange={(event) =>
-                onProductDraftChange({ barcode: event.target.value })
-              }
-            />
-          </label>
+          <ProductBarcodeField
+            value={productDraft.barcode}
+            onChange={(barcode) => onProductDraftChange({ barcode })}
+            onProductFound={onBarcodeProductFound}
+            onSearchingChange={onBarcodeSearchStateChange}
+          />
         </div>
       ) : (
         <div>
@@ -164,8 +166,9 @@ export default function ProductFields({
             )}
           {productSearch.selectedProduct && (
             <p className="mt-2 text-sm text-green-800" role="status">
-              Selected product: {productSearch.selectedProduct.name} (
-              {productSearch.selectedProduct.unit})
+              Selected product: {productSearch.selectedProduct.name}
+              {productSearch.selectedProduct.unit &&
+                ` (${productSearch.selectedProduct.unit})`}
             </p>
           )}
         </div>
@@ -174,7 +177,11 @@ export default function ProductFields({
       {isNewProduct && (
         <fieldset className="min-w-0">
           <legend className={labelClassName}>Unit *</legend>
-          <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3" role="group" aria-label="Unit">
+          <div
+            className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3"
+            role="group"
+            aria-label="Unit"
+          >
             {[
               ["kg", "Kilogram"],
               ["l", "Liter"],
