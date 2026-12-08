@@ -2,7 +2,6 @@
 
 **DealMap** is a web application designed to help users discover, explore, and manage offers and deals based on their location and product preferences.
 
-\<!-- Add project logo or screenshot here -->
 
 ---
 
@@ -40,8 +39,6 @@ The project aims to simplify the process of finding relevant offers by combining
 - Maintain a scalable and maintainable application architecture.
 
 ## Features
-
-\<!-- Update this section according to implemented functionality -->
 
 - [ ] User registration and authentication.
 - [ ] User profile management.
@@ -251,7 +248,6 @@ DealMap/
 └── README.md
 ```
 
-*The structure above is illustrative. Adjust it to match the actual repository layout.*
 
 ## API Documentation
 
