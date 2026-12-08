@@ -2,6 +2,7 @@ import Login from "./pages/loginPage";
 import Register from "./pages/registerPage";
 import Main from "./pages/mainPage";
 import InfoPage from "./pages/infoPage";
+import NotFoundPage from "./pages/notFoundPage";
 
 import HomeContent from "./components/mainContent/homeContent";
 import SearchContent from "./components/mainContent/searchContent";
@@ -97,7 +98,7 @@ export default function App() {
             </Route>
           </Route>
 
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>
     </BrowserRouter>
