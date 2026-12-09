@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import ShareDeal from "../components/images/shareDeal.png";
 import DealPlace from "../components/images/dealPlace.png";
+import ScrollReveal from "../components/animations/ScrollReveal";
 
 export default function InfoPage() {
   return (
@@ -149,7 +150,7 @@ export default function InfoPage() {
         </section>
 
         <section className="bg-white border-y border-gray-200 py-24">
-          <div className="max-w-4xl mx-auto px-6 text-center">
+          <ScrollReveal className="max-w-4xl mx-auto px-6 text-center">
             <p className="text-green-700 text-xs font-bold tracking-widest">
               THE PROBLEM
             </p>
@@ -166,7 +167,7 @@ export default function InfoPage() {
               advertisements and flyers. DealMap brings them together so you can
               spend less time searching and more time saving.
             </p>
-          </div>
+          </ScrollReveal>
         </section>
 
         {/* Features */}
@@ -182,7 +183,7 @@ export default function InfoPage() {
             Everything you need to find a better deal.
           </h2>
 
-          <div className="grid md:grid-cols-2 gap-5 mt-14">
+          <ScrollReveal className="grid md:grid-cols-2 gap-5 mt-14">
             <article className="bg-white border border-gray-200 hover:border-green-600 rounded-xl p-8 transition-all">
               <div className="flex justify-between">
                 <div className="w-14 h-14 bg-green-50 border border-green-200 rounded-xl flex items-center justify-center text-2xl">
@@ -252,7 +253,7 @@ export default function InfoPage() {
                 DealMap accurate for everyone.
               </p>
             </article>
-          </div>
+          </ScrollReveal>
         </section>
 
         <section
@@ -275,7 +276,10 @@ export default function InfoPage() {
                 ["3", "Compare", "Compare price, discount and distance."],
                 ["4", "Save", "Choose the best offer and save money."],
               ].map(([number, title, description]) => (
-                <div key={number}>
+                <ScrollReveal
+                  key={number}
+                  delay={(Number(number) - 1) * 0.1}
+                  >
                   <div className="w-14 h-14 	bg-green-200 text-green-800 rounded-full flex items-center justify-center font-bold text-lg">
                     {number}
                   </div>
@@ -285,7 +289,7 @@ export default function InfoPage() {
                   <h3 className="text-xl font-semibold mt-6">{title}</h3>
 
                   <p className="text-gray-600 leading-6 mt-2">{description}</p>
-                </div>
+                </ScrollReveal>
               ))}
             </div>
           </div>
@@ -296,7 +300,7 @@ export default function InfoPage() {
           id="community"
           className="mx-auto w-full max-w-7xl scroll-mt-32 md:scroll-mt-24 px-4 py-14 sm:px-6 sm:py-20 lg:px-8 lg:py-24"
         >
-          <div className="grid min-w-0 overflow-hidden rounded-2xl border border-green-200 bg-green-50 lg:grid-cols-2">
+          <ScrollReveal className="grid min-w-0 overflow-hidden rounded-2xl border border-green-200 bg-green-50 lg:grid-cols-2">
             <div className="flex min-w-0 flex-col justify-center p-5 sm:p-8 md:p-12 lg:p-14">
               <p className="text-xs font-bold tracking-widest text-green-700">
                 COMMUNITY POWERED
@@ -337,11 +341,11 @@ export default function InfoPage() {
                 </div>
               </div>
             </div>
-          </div>
+          </ScrollReveal>
         </section>
 
         <section className="max-w-7xl mx-auto px-6 pb-28">
-          <div className="bg-green-50 border border-green-200 rounded-2xl overflow-hidden grid lg:grid-cols-2">
+          <ScrollReveal className="bg-green-50 border border-green-200 rounded-2xl overflow-hidden grid lg:grid-cols-2">
             <div className="relative min-h-100">
               <img
                 src={DealPlace}
@@ -366,11 +370,11 @@ export default function InfoPage() {
                 use DealMap to discover and compare nearby promotions.
               </p>
             </div>
-          </div>
+          </ScrollReveal>
         </section>
 
         <section className="bg-white border-t border-gray-200 py-28">
-          <div className="max-w-3xl mx-auto px-6 text-center">
+          <ScrollReveal className="max-w-3xl mx-auto px-6 text-center">
             <div className="w-16 h-16 mx-auto 	bg-green-200 text-green-800 rounded-xl flex items-center justify-center text-2xl font-bold">
               %
             </div>
@@ -398,7 +402,7 @@ export default function InfoPage() {
                 Log in
               </Link>
             </div>
-          </div>
+          </ScrollReveal>
         </section>
       </main>
 

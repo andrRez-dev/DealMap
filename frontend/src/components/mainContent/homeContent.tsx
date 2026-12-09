@@ -3,6 +3,7 @@ import { SearchCode, Plus } from "lucide-react";
 import { Link } from "react-router-dom";
 import { fetchOffers } from "../shared/fetchData";
 import { useQuery } from "@tanstack/react-query";
+import { motion, useReducedMotion } from "motion/react";
 
 function getCategoryEmoji(categoryName: string | null | undefined): string {
   if (!categoryName) {
@@ -51,6 +52,7 @@ function getOfferEmoji(offer: {
 }
 
 export default function HomeContent() {
+  const reduceMotion = useReducedMotion();
   const {
     data: offers = [],
     isPending,
@@ -219,9 +221,17 @@ export default function HomeContent() {
 
           {!isPending &&
             !error?.message &&
-            latestOffer.map((offer) => (
-              <article
+            latestOffer.map((offer, index) => (
+              <motion.article
                 key={offer.id}
+                initial={reduceMotion ? false : { opacity: 0 }}
+                whileInView={{ opacity: 1 }}
+                viewport={{ once: true, amount: 0.1 }}
+                transition={{
+                  duration: reduceMotion ? 0 : 0.35,
+                  delay: reduceMotion ? 0 : index * 0.1,
+                  ease: "easeOut",
+                }}
                 className="grid min-w-0 grid-cols-[48px_minmax(0,1fr)_minmax(0,auto)] items-center gap-2 rounded-2xl border border-[#edf0eb] bg-white p-2.5 shadow-sm sm:grid-cols-[64px_minmax(0,1fr)_minmax(0,auto)] sm:gap-3 sm:p-4"
               >
                 <div className="relative grid h-12 w-12 place-items-center rounded-xl bg-[#f7eee6] text-2xl sm:h-16 sm:w-16 sm:text-3xl">
@@ -273,7 +283,7 @@ export default function HomeContent() {
                     </div>
                   )}
                 </div>
-              </article>
+              </motion.article>
             ))}
 
           {!isPending && !error?.message && latestOffer.length === 0 && (
