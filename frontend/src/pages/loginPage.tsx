@@ -2,11 +2,19 @@ import GoogleIcon from "@mui/icons-material/Google";
 import LoginImg from "../components/images/loginImg.png";
 import { Link, useNavigate } from "react-router-dom";
 import { useState, type SubmitEvent } from "react";
-import { ArrowLeft } from "lucide-react";
+import {
+  ArrowLeft,
+  Mail,
+  Lock,
+  ArrowRight,
+  Eye,
+  EyeOff,
+} from "lucide-react";
+import { toast } from "sonner";
 
 export default function Login() {
-  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const navigate = useNavigate();
 
@@ -15,10 +23,9 @@ export default function Login() {
 
   async function login(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    setError("");
 
     if (!api || !token) {
-      setError("error with the api url or token");
+      toast.error("API configuration error.");
       return;
     }
 
@@ -43,163 +50,182 @@ export default function Login() {
       const data = await response.json();
 
       if (!response.ok) {
-        setError(data.message || "error with login");
+        toast.error(data.message || "Unable to sign in.");
         return;
       }
 
       localStorage.setItem("client_token", data.client_token);
+      toast.success("Successfully signed in!");
       navigate("/main");
     } catch {
-      setError("did not succeed to connect with the server");
+      toast.error("Unable to connect to the server.");
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <div className="relative flex min-h-dvh w-full min-w-0 flex-col bg-green-950 px-3 py-4 sm:px-6 sm:py-6 lg:px-8">
+    <div className="flex min-h-dvh w-full flex-col bg-[#e9eee8] px-4 py-3 text-gray-900 sm:px-8">
 
-      {/* Back to Home */}
-      <Link
-        to="/"
-        className="inline-flex min-h-10 shrink-0 self-start items-center justify-center gap-2 rounded-lg bg-white px-3 py-2 text-xs font-semibold text-green-900 shadow-md transition-colors hover:bg-green-100 sm:px-4 sm:text-sm"
-      >
-        <ArrowLeft
-          aria-hidden="true"
-          className="h-4 w-4 sm:h-[18px] sm:w-[18px]"
-        />
-        Back to Home
-      </Link>
+      {/* Header */}
+      <header className="mx-auto flex w-full max-w-[960px] items-center justify-start md:translate-y-6">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-2 text-sm text-gray-600 transition-colors hover:text-green-700"
+        >
+          <ArrowLeft size={16} />
+          Back to Home
+        </Link>
+      </header>
 
-      {/* Auth card wrapper */}
-      <div className="flex w-full min-w-0 flex-1 items-center justify-center py-4 sm:py-6">
+      {/* Main content */}
+      <main className="flex flex-1 items-center justify-center py-3">
 
         {/* Auth card */}
-        <div className="flex w-full min-w-0 max-w-[880px] shrink-0 overflow-hidden rounded-xl shadow-2xl">
+        <div className="grid w-full max-w-[960px] overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-xl md:grid-cols-2">
 
           {/* Login form */}
-          <div className="flex w-full min-w-0 flex-col items-center border border-white bg-gray-900 px-4 py-6 text-white md:w-1/2 sm:px-6 lg:px-8">
+          <div className="flex flex-col justify-center px-6 py-5 sm:px-10 lg:px-12">
 
-            <h1 className="text-center text-xl font-semibold sm:text-2xl">
-              Welcome back
+            <p className="text-xs font-semibold tracking-widest text-green-700">
+              WELCOME BACK
+            </p>
+
+            <h1 className="mt-3 text-3xl font-bold tracking-tight">
+              Good to see you.
             </h1>
 
-            <p className="mt-2 text-center text-sm text-gray-300 sm:text-base">
+            <p className="mt-2 text-sm text-gray-600">
               Login to your DealMap account
             </p>
 
             <form
-              className="mt-5 flex w-full min-w-0 max-w-[320px] flex-col"
               onSubmit={login}
+              className="mt-4 flex flex-col gap-3"
             >
-              <label
-                htmlFor="email"
-                className="text-sm font-medium"
-              >
-                Email
-              </label>
-
-              <input
-                type="email"
-                id="email"
-                name="login"
-                placeholder="username@example.com"
-                autoComplete="email"
-                className="mt-1 w-full min-w-0 rounded-md border border-gray-300 bg-white px-3 py-2.5 text-base text-gray-900 outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/30"
-                required
-              />
-
-              <div className="mt-4 flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                <label
-                  htmlFor="password"
-                  className="text-sm font-medium"
-                >
-                  Password
+              {/* Email */}
+              <div>
+                <label htmlFor="email" className="text-sm font-medium">
+                  Email address
                 </label>
 
-                {/* Password recovery is not implemented yet */}
-                <span className="text-xs text-gray-400 sm:text-sm">
-                  Forgot your password?
-                </span>
+                <div className="relative mt-2">
+                  <Mail
+                    size={18}
+                    className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"
+                  />
+
+                  <input
+                    type="email"
+                    id="email"
+                    name="login"
+                    placeholder="you@example.com"
+                    autoComplete="email"
+                    required
+                    className="w-full rounded-xl border border-gray-300 bg-gray-50 py-3 pl-11 pr-4 text-sm text-gray-900 outline-none transition-colors placeholder:text-gray-500 focus:border-green-600 focus:ring-2 focus:ring-green-600/20"
+                  />
+                </div>
               </div>
 
-              <input
-                type="password"
-                id="password"
-                name="password"
-                placeholder="**********"
-                autoComplete="current-password"
-                className="mt-1 w-full min-w-0 rounded-md border border-gray-300 bg-white px-3 py-2.5 text-base text-gray-900 outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/30"
-                required
-              />
+              {/* Password */}
+              <div>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label htmlFor="password" className="text-sm font-medium">
+                    Password
+                  </label>
 
+                  <span className="text-xs text-gray-500">
+                    Forgot your password?
+                  </span>
+                </div>
+
+                <div className="relative mt-2">
+                  <Lock
+                    size={18}
+                    className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"
+                  />
+
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    id="password"
+                    name="password"
+                    placeholder="Enter your password"
+                    autoComplete="current-password"
+                    required
+                    className="w-full rounded-xl border border-gray-300 bg-gray-50 py-3 pl-11 pr-12 text-sm text-gray-900 outline-none transition-colors placeholder:text-gray-500 focus:border-green-600 focus:ring-2 focus:ring-green-600/20"
+                  />
+
+                  <button
+                    type="button"
+                    title={showPassword ? "Hide password" : "Show password"}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    onClick={() => setShowPassword((previous) => !previous)}
+                    className="absolute right-3 top-1/2 grid h-8 w-8 -translate-y-1/2 cursor-pointer place-items-center rounded-lg text-gray-500 transition-colors hover:bg-green-50 hover:text-green-700"
+                  >
+                    {showPassword ? (
+                      <EyeOff size={18} />
+                    ) : (
+                      <Eye size={18} />
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              {/* Submit */}
               <button
                 type="submit"
                 disabled={loading}
-                className="mt-4 min-h-11 w-full cursor-pointer rounded-md bg-white px-4 py-2.5 font-medium text-gray-900 transition-colors hover:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-60"
+                className="mt-1 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-green-700 px-4 py-3 font-semibold text-white transition-colors hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {loading ? "Signing in..." : "Sign in"}
+                <ArrowRight size={18} />
               </button>
             </form>
 
-            {/* Error message */}
-            <div
-              className="w-full min-w-0 max-w-[320px]"
-              aria-live="polite"
-            >
-              {error && (
-                <p
-                  className="mt-3 break-words text-center text-sm font-medium text-red-400"
-                  role="alert"
-                >
-                  {error}
-                </p>
-              )}
-            </div>
-
             {/* Divider */}
-            <div className="mt-5 flex w-full max-w-[320px] items-center gap-3">
-              <div className="h-px min-w-0 flex-1 bg-gray-600" />
-
-              <span className="shrink-0 text-sm text-gray-300">
-                Or
-              </span>
-
-              <div className="h-px min-w-0 flex-1 bg-gray-600" />
+            <div className="my-3 flex items-center gap-4">
+              <div className="h-px flex-1 bg-gray-200" />
+              <span className="text-xs text-gray-500">or</span>
+              <div className="h-px flex-1 bg-gray-200" />
             </div>
 
             {/* Google login placeholder */}
             <button
               type="button"
               disabled
-              className="mt-4 inline-flex min-h-11 w-full max-w-[320px] items-center justify-center gap-2 rounded-md border border-gray-600 px-3 py-2 text-sm text-gray-400 disabled:cursor-not-allowed"
+              className="flex w-full items-center justify-center gap-3 rounded-xl border border-gray-300 px-4 py-3 text-sm text-gray-500 disabled:cursor-not-allowed"
             >
               <GoogleIcon fontSize="small" />
               Continue with Google
             </button>
 
             {/* Register link */}
-            <p className="mt-5 max-w-full text-center text-sm text-gray-300">
-              Don't have an account?{" "}
+            <p className="mt-4 text-center text-sm text-gray-600">
+              New here?{" "}
               <Link
                 to="/register"
-                className="font-medium text-white underline underline-offset-2 hover:text-green-300"
+                className="font-semibold text-green-700 hover:text-green-800"
               >
                 Sign up
               </Link>
             </p>
           </div>
 
-          {/* Decorative image */}
-          <div className="relative hidden min-w-0 md:block md:w-1/2">
+          {/* Image */}
+          <div className="relative hidden min-w-0 overflow-hidden md:block">
             <img
               src={LoginImg}
               alt="DealMap login illustration"
-              className="absolute inset-0 h-full w-full object-cover"
+              className="absolute inset-0 h-full w-full object-contain p-6"
             />
           </div>
         </div>
-      </div>
+      </main>
+
+      {/* Footer */}
+      <footer className="py-1 text-center text-xs text-gray-500">
+        DealMap — Local deals in one place.
+      </footer>
     </div>
   );
 }

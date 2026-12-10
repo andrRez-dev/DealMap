@@ -37,4 +37,8 @@ class Product extends Model
     {
         return $this->belongsTo(Category::class);
     }
+    public function product_photos(): HasMany
+    {
+        return $this->hasMany(ProductPhotos::class, 'product_id');
+    }
 }

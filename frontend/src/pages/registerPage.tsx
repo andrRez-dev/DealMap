@@ -1,11 +1,24 @@
 import { useState, type SubmitEvent } from "react";
 import RegisterImg from "../components/images/registerImg.png";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
+import {
+  ArrowLeft,
+  Mail,
+  Lock,
+  User,
+  ArrowRight,
+  Eye,
+  EyeOff,
+} from "lucide-react";
+import { toast } from "sonner";
 
 export default function Register() {
-  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
   const navigate = useNavigate();
 
   const api = import.meta.env.VITE_API_URL;
@@ -13,14 +26,20 @@ export default function Register() {
 
   async function register(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    setError("");
 
     if (!api || !token) {
-      setError("error with the api url or token");
+      toast.error("API configuration error.");
       return;
     }
 
     const form = new FormData(event.currentTarget);
+    if (
+      !form.get("password") ||
+      form.get("password") !== form.get("confirmPassword")
+    ) {
+      toast.error("Passwords do not match.");
+      return;
+    }
     const body = {
       name: form.get("name"),
       email: form.get("email"),
@@ -43,112 +62,240 @@ export default function Register() {
       const data = await response.json();
 
       if (!response.ok) {
-        setError(data.message || "Error with registration");
+        toast.error(data.message || "Unable to create an account.");
         return;
       }
 
       localStorage.setItem("client_token", data.client_token);
+      toast.success("Account created successfully!");
       navigate("/main");
     } catch {
-      setError("Did not succeed to connect with the server");
+      toast.error("Unable to connect to the server.");
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <div className="relative flex min-h-dvh w-full min-w-0 flex-col bg-green-950 px-3 py-4 sm:px-6 sm:py-6 lg:px-8">
-      {/* Back to Home */}
-      <Link
-        to="/"
-        className="inline-flex min-h-10 shrink-0 self-start items-center justify-center gap-2 rounded-lg bg-white px-3 py-2 text-xs font-semibold text-green-900 shadow-md transition-colors hover:bg-green-100 sm:px-4 sm:text-sm"
-  >
-      <ArrowLeft
-        aria-hidden="true"
-        className="h-4 w-4 sm:h-[18px] sm:w-[18px]"
-    />
-    Back to Home
-  </Link>
+    <div className="flex min-h-dvh w-full flex-col bg-[#e9eee8] px-4 py-3 text-gray-900 sm:px-8">
 
-  {/* Auth card wrapper */}
-  <div className="flex w-full min-w-0 flex-1 items-center justify-center py-4 sm:py-6">
-      <div className="mx-auto flex w-full min-w-0 max-w-[880px] overflow-hidden rounded-xl shadow-2xl">
-        {/* image */}
-        <div className="relative hidden min-w-0 md:block md:w-1/2">
-          <img
-            src={RegisterImg}
-            alt="background image for auth page"
-            className="absolute inset-0 h-full w-full object-cover"
-          />
-        </div>
+      {/* Header */}
+      <header className="mx-auto flex w-full max-w-[960px] items-center justify-start">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-2 text-sm text-gray-600 transition-colors hover:text-green-700"
+        >
+          <ArrowLeft size={16} />
+          Back to Home
+        </Link>
+      </header>
 
-        {/* form */}
-        <div className="flex w-full min-w-0 flex-col items-center border border-white bg-gray-900 px-4 py-6 text-white sm:px-6 md:w-1/2 lg:px-8">
-          <h1 className="text-center text-xl font-semibold sm:text-2xl">Create an account</h1>
-          <p className="mt-2 text-center text-sm text-gray-300 sm:text-base">
-            Enter your information below
-          </p>
+      {/* Main content */}
+      <main className="flex flex-1 items-center justify-center py-3">
 
-          <form className="mt-5 flex w-full min-w-0 max-w-[320px] flex-col" onSubmit={register}>
-            <label htmlFor="fullname">Full Name</label>
-            <input
-              type="text"
-              id="fullname"
-              name="name"
-              placeholder="Name Surname"
-              className="mt-1 w-full min-w-0 rounded-md border border-gray-300 px-3 py-2.5 text-base outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/30"
-              required
+        {/* Auth card */}
+        <div className="grid w-full max-w-[960px] overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-xl md:grid-cols-2">
+
+          {/* Image */}
+          <div className="relative hidden min-w-0 overflow-hidden md:block">
+            <img
+              src={RegisterImg}
+              alt="DealMap registration illustration"
+              className="absolute inset-0 h-full w-full object-contain p-6"
             />
+          </div>
 
-            <label htmlFor="email" className="mt-3">
-              Email
-            </label>
-            <input
-              type="email"
-              id="email"
-              name="email"
-              placeholder="username@example.com"
-              className="mt-1 w-full min-w-0 rounded-md border border-gray-300 px-3 py-2.5 text-base outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/30"
-              required
-            />
+          {/* Register form */}
+          <div className="flex flex-col justify-center px-6 py-5 sm:px-10 lg:px-12">
 
-            <label htmlFor="password" className="mt-3">
-              Password
-            </label>
-            <input
-              type="password"
-              id="password"
-              name="password"
-              placeholder="**********"
-              className="mt-1 w-full min-w-0 rounded-md border border-gray-300 px-3 py-2.5 text-base outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/30"
-              required
-            />
-            <button
-              type="submit"
-              disabled={loading}
-              className="mt-5 min-h-11 w-full cursor-pointer rounded-md bg-white px-4 py-2.5 font-medium text-black transition-colors hover:bg-gray-300 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {loading ? "Creating an account" : "Create"}
-            </button>
-          </form>
-
-          {error ? (
-            <p className="mt-4 w-full max-w-[320px] break-words text-center text-sm font-medium text-red-400" role="alert">
-              {error}
+            <p className="text-xs font-semibold tracking-widest text-green-700">
+              JOIN THE COMMUNITY
             </p>
-          ) : (
-            <div className="h-5 w-5 mt-4" />
-          )}
 
-          <p className="mt-5 max-w-full text-center text-sm text-gray-300">
-            Already have an account?{" "}
-            <Link to="/login" className="text-white underline cursor-pointer">
-              Log in
-            </Link>
-          </p>
-            </div>
+            <h1 className="mt-3 text-3xl font-bold tracking-tight">
+              Start saving today.
+            </h1>
+
+            <p className="mt-2 text-sm text-gray-600">
+              Create your DealMap account
+            </p>
+
+            <form
+              onSubmit={register}
+              className="mt-4 flex flex-col gap-3"
+            >
+              {/* Full name */}
+              <div>
+                <label htmlFor="fullname" className="text-sm font-medium">
+                  Full name
+                </label>
+
+                <div className="relative mt-2">
+                  <User
+                    size={18}
+                    className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"
+                  />
+
+                  <input
+                    type="text"
+                    id="fullname"
+                    name="name"
+                    placeholder="Name Surname"
+                    autoComplete="name"
+                    required
+                    className="w-full rounded-xl border border-gray-300 bg-gray-50 py-3 pl-11 pr-4 text-sm text-gray-900 outline-none transition-colors placeholder:text-gray-500 focus:border-green-600 focus:ring-2 focus:ring-green-600/20"
+                  />
+                </div>
+              </div>
+
+              {/* Email */}
+              <div>
+                <label htmlFor="email" className="text-sm font-medium">
+                  Email address
+                </label>
+
+                <div className="relative mt-2">
+                  <Mail
+                    size={18}
+                    className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"
+                  />
+
+                  <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="you@example.com"
+                    autoComplete="email"
+                    required
+                    className="w-full rounded-xl border border-gray-300 bg-gray-50 py-3 pl-11 pr-4 text-sm text-gray-900 outline-none transition-colors placeholder:text-gray-500 focus:border-green-600 focus:ring-2 focus:ring-green-600/20"
+                  />
+                </div>
+              </div>
+
+              {/* Password */}
+              <div>
+                <label htmlFor="password" className="text-sm font-medium">
+                  Password
+                </label>
+
+                <div className="relative mt-2">
+                  <Lock
+                    size={18}
+                    className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"
+                  />
+
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    id="password"
+                    name="password"
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                    placeholder="Create your password"
+                    autoComplete="new-password"
+                    required
+                    className="w-full rounded-xl border border-gray-300 bg-gray-50 py-3 pl-11 pr-12 text-sm text-gray-900 outline-none transition-colors placeholder:text-gray-500 focus:border-green-600 focus:ring-2 focus:ring-green-600/20"
+                  />
+
+                  <button
+                    type="button"
+                    title={showPassword ? "Hide password" : "Show password"}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    onClick={() => setShowPassword((previous) => !previous)}
+                    className="absolute right-3 top-1/2 grid h-8 w-8 -translate-y-1/2 cursor-pointer place-items-center rounded-lg text-gray-500 transition-colors hover:bg-green-50 hover:text-green-700"
+                  >
+                    {showPassword ? (
+                      <EyeOff size={18} />
+                    ) : (
+                      <Eye size={18} />
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              {/* Confirm password */}
+              <div>
+                <label
+                  htmlFor="confirmPassword"
+                  className="text-sm font-medium"
+                >
+                  Confirm password
+                </label>
+
+                <div className="relative mt-2">
+                  <Lock
+                    size={18}
+                    className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"
+                  />
+
+                  <input
+                    type={showConfirmPassword ? "text" : "password"}
+                    id="confirmPassword"
+                    name="confirmPassword"
+                    placeholder="Repeat your password"
+                    autoComplete="new-password"
+                    value={confirmPassword}
+                    onChange={(event) =>
+                      setConfirmPassword(event.target.value)
+                    }
+                    required
+                    className="w-full rounded-xl border border-gray-300 bg-gray-50 py-3 pl-11 pr-12 text-sm text-gray-900 outline-none transition-colors placeholder:text-gray-500 focus:border-green-600 focus:ring-2 focus:ring-green-600/20"
+                  />
+
+                  <button
+                    type="button"
+                    title={
+                      showConfirmPassword
+                        ? "Hide password"
+                        : "Show password"
+                    }
+                    aria-label={
+                      showConfirmPassword
+                        ? "Hide password"
+                        : "Show password"
+                    }
+                    onClick={() =>
+                      setShowConfirmPassword((previous) => !previous)
+                    }
+                    className="absolute right-3 top-1/2 grid h-8 w-8 -translate-y-1/2 cursor-pointer place-items-center rounded-lg text-gray-500 transition-colors hover:bg-green-50 hover:text-green-700"
+                  >
+                    {showConfirmPassword ? (
+                      <EyeOff size={18} />
+                    ) : (
+                      <Eye size={18} />
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              {/* Submit */}
+              <button
+                type="submit"
+                disabled={loading}
+                className="mt-1 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-green-700 px-4 py-3 font-semibold text-white transition-colors hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {loading ? "Creating an account..." : "Create account"}
+                <ArrowRight size={18} />
+              </button>
+            </form>
+
+            {/* Login link */}
+            <p className="mt-4 text-center text-sm text-gray-600">
+              Already have an account?{" "}
+              <Link
+                to="/login"
+                className="font-semibold text-green-700 hover:text-green-800"
+              >
+                Log in
+              </Link>
+            </p>
           </div>
         </div>
-      </div>
+      </main>
+
+      {/* Footer */}
+      <footer className="py-1 text-center text-xs text-gray-500">
+        DealMap — Local deals in one place.
+      </footer>
+    </div>
   );
 }

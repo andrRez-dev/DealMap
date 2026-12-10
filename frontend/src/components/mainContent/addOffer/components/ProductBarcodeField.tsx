@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { toast } from "sonner";
 import { Camera } from "lucide-react";
 import { getRequestHeaders, readResponse } from "../../../shared/api";
 import { fieldClassName, labelClassName } from "../formStyles";
@@ -27,13 +28,9 @@ export default function ProductBarcodeField({
 }: Props) {
   const [isScannerOpen, setIsScannerOpen] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
-  const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
 
   async function searchBarcode(barcode: string): Promise<void> {
     onChange(barcode);
-    setError("");
-    setMessage("");
     setIsSearching(true);
     onSearchingChange(true);
 
@@ -49,7 +46,7 @@ export default function ProductBarcodeField({
       );
 
       if (response.status === 404) {
-        setMessage(
+        toast.info(
           "No product was found. The barcode is saved; fill in the remaining product details.",
         );
         return;
@@ -60,7 +57,7 @@ export default function ProductBarcodeField({
         "Unable to search barcode",
       );
       if (!result.found) {
-        setMessage(
+        toast.info(
           "No product was found. The barcode is saved; fill in the remaining product details.",
         );
         return;
@@ -73,13 +70,17 @@ export default function ProductBarcodeField({
       }
 
       onProductFound(result, barcode);
+
       if (result.id == null) {
-        setMessage(
+        toast.success(
           "Product details were filled in. Check the category and unit before continuing.",
         );
+      } else {
+        toast.success("Product found successfully.");
       }
+
     } catch (searchError: unknown) {
-      setError(
+      toast.error(
         searchError instanceof Error
           ? searchError.message
           : "Unable to search barcode.",
@@ -104,8 +105,6 @@ export default function ProductBarcodeField({
           value={value}
           onChange={(event) => {
             onChange(event.target.value);
-            setError("");
-            setMessage("");
           }}
         />
         <button
@@ -121,16 +120,6 @@ export default function ProductBarcodeField({
       {isSearching && (
         <p className="mt-2 text-sm text-gray-500" role="status">
           Searching for product…
-        </p>
-      )}
-      {error && (
-        <p className="mt-2 text-sm text-red-700" role="alert">
-          {error}
-        </p>
-      )}
-      {message && (
-        <p className="mt-2 text-sm text-gray-600" role="status">
-          {message}
         </p>
       )}
       {isScannerOpen && (
