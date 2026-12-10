@@ -2,6 +2,8 @@ import Login from "./pages/loginPage";
 import Register from "./pages/registerPage";
 import Main from "./pages/mainPage";
 import InfoPage from "./pages/infoPage";
+import NotFoundPage from "./pages/notFoundPage";
+import PageTransition from "./components/animations/PageTransition";
 
 import HomeContent from "./components/mainContent/homeContent";
 import SearchContent from "./components/mainContent/searchContent";
@@ -79,10 +81,32 @@ export default function App() {
     <BrowserRouter>
       <main className="w-full min-w-0 min-h-screen h-screen">
         <Routes>
-          <Route path="/" element={<InfoPage />} />
+          <Route
+  path="/"
+  element={
+    <PageTransition key="landing">
+      <InfoPage />
+    </PageTransition>
+  }
+/>
 
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
+<Route
+  path="/login"
+  element={
+    <PageTransition key="login">
+      <Login />
+    </PageTransition>
+  }
+/>
+
+<Route
+  path="/register"
+  element={
+    <PageTransition key="register">
+      <Register />
+    </PageTransition>
+  }
+/>
 
           <Route element={<ProtectedAuth />}>
             {/* Outlet */}
@@ -97,7 +121,14 @@ export default function App() {
             </Route>
           </Route>
 
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route
+  path="*"
+  element={
+    <PageTransition key="404" duration={0.6}>
+      <NotFoundPage />
+    </PageTransition>
+  }
+/>
         </Routes>
       </main>
     </BrowserRouter>

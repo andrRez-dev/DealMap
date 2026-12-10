@@ -2,14 +2,24 @@ import { Clock3, MapPin, Tag } from "lucide-react";
 import { type Offer } from "../types";
 import ManageVotes from "./services/manageVotes";
 import ManageFavorites from "./services/manageFavorites";
+import { motion, useReducedMotion } from "motion/react";
 
 type Props = {
   offer: Offer;
 };
 
 export default function OfferCard({ offer }: Props) {
+  const reduceMotion = useReducedMotion();
   return (
-    <li className="flex min-h-32 w-full min-w-0 flex-col justify-between gap-3 rounded-xl border border-[#e5ebe2] bg-white p-3 shadow-[0_4px_16px_#263c2a0a] transition-shadow hover:shadow-[0_8px_24px_#263c2a12] sm:gap-5 sm:rounded-2xl sm:p-5">
+    <motion.li
+  initial={reduceMotion ? false : { opacity: 0 }}
+  whileInView={{ opacity: 1 }}
+  viewport={{ once: true, amount: 0.1 }}
+  transition={{
+    duration: reduceMotion ? 0 : 0.35,
+    ease: "easeOut",
+  }}
+   className="flex min-h-32 w-full min-w-0 flex-col justify-between gap-3 rounded-xl border border-[#e5ebe2] bg-white p-3 shadow-[0_4px_16px_#263c2a0a] transition-shadow hover:shadow-[0_8px_24px_#263c2a12] sm:gap-5 sm:rounded-2xl sm:p-5">
       <div className="flex min-w-0 items-start justify-between gap-3">
         <div className="flex min-w-0 flex-1 items-start gap-2 sm:gap-3">
           <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#edf4eb] text-green-800 sm:h-10 sm:w-10 sm:rounded-xl">
@@ -72,6 +82,6 @@ export default function OfferCard({ offer }: Props) {
         worksVotes={offer.works_votes}
         expiredVotes={offer.expired_votes}
       />
-    </li>
+    </motion.li>
   );
 }

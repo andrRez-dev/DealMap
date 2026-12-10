@@ -8,9 +8,11 @@ import {
   SquarePlus,
 } from "lucide-react";
 
-import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { Link, useOutlet, useLocation, useNavigate } from "react-router-dom";
+import { AnimatePresence } from "motion/react";
 
 import { useState, useRef } from "react";
+import PageTransition from "../components/animations/PageTransition";
 
 const panelElement = "flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-medium text-gray-600 transition-colors hover:bg-green-50 hover:text-green-700 sm:text-sm";
 const chosen = "flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl bg-green-50 px-1 py-2 text-[10px] font-semibold text-green-700 transition-colors sm:text-sm";
@@ -25,6 +27,7 @@ export default function MainPage() {
   const { pathname } = useLocation();
   const [mapView, setMapView] = useState<MapView | null>(null);
   const contentRef = useRef<HTMLDivElement>(null);
+  const outlet = useOutlet({ mapView, setMapView });
 
   return (
     <div className="flex h-dvh max-h-dvh w-full min-w-0 flex-col overflow-hidden bg-[#e9eee8]">
@@ -66,8 +69,12 @@ export default function MainPage() {
       </header>
 
       {/* main content of the page ⬇️  */}
-      <div ref={contentRef} className="h-0 min-h-0 w-full min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain">
-        <Outlet context={{ mapView, setMapView }} />
+      <div ref={contentRef} className="h-0 min-h-0 w-full min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain [scrollbar-gutter:stable]">
+        <AnimatePresence mode="wait" initial={false}>
+  <PageTransition key={pathname}>
+    {outlet}
+  </PageTransition>
+</AnimatePresence>
       </div>
 
       <footer className="relative z-20 w-full min-w-0 shrink-0 border-t border-gray-200 bg-white pb-[env(safe-area-inset-bottom)]">
