@@ -1,5 +1,6 @@
 import type { Store } from "../../../shared/types";
 import { fieldClassName, labelClassName } from "../formStyles";
+import StoreSearchField from "./StoreSearchField";
 
 type Props = {
   stores: Store[];
@@ -40,29 +41,11 @@ export default function OfferFields({
 }: Props) {
   return (
     <>
-      <label className={labelClassName}>
-        Store *
-        <select
-          className={fieldClassName}
-          required
-          value={storeId}
-          onChange={(event) => onStoreIdChange(event.target.value)}
-        >
-          <option value="">Select a store</option>
-          {stores.map((store) => (
-            <option key={store.id} value={store.id}>
-              {store.name}
-              {store.address ? ` — ${store.address}` : ""}
-              {store.brand ? ` (${store.brand})` : ""}
-            </option>
-          ))}
-        </select>
-        {stores.length === 0 && (
-          <span className="mt-1 block text-xs font-normal text-red-700">
-            No active stores are available.
-          </span>
-        )}
-      </label>
+      <StoreSearchField
+        stores={stores}
+        storeId={storeId}
+        onStoreIdChange={onStoreIdChange}
+      />
 
       <div className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-2 md:gap-4">
         <label className={labelClassName}>
@@ -125,7 +108,7 @@ export default function OfferFields({
 
       <button
         type="submit"
-        disabled={isSubmitting || !stores.length}
+        disabled={isSubmitting || !stores.length || !storeId}
         className="min-h-12 w-full rounded-lg bg-green-700 px-4 py-3 text-base font-semibold text-white transition-colors hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {isSubmitting ? "Adding offer…" : "Add offer"}

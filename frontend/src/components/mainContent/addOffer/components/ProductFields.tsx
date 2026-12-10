@@ -127,11 +127,6 @@ export default function ProductFields({
           {productSearch.isSearching && (
             <p className="mt-2 text-sm text-gray-500">Searching products…</p>
           )}
-          {productSearch.error && (
-            <p className="mt-2 text-sm text-red-700" role="alert">
-              {productSearch.error}
-            </p>
-          )}
           {productSearch.products.length > 0 && (
             <ul
               className="mt-2 max-h-52 overflow-y-auto rounded-lg border border-gray-200"

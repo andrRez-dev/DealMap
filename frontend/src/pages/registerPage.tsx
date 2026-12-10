@@ -1,11 +1,24 @@
 import { useState, type SubmitEvent } from "react";
 import RegisterImg from "../components/images/registerImg.png";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowLeft, Mail, Lock, User, ArrowRight } from "lucide-react";
+import {
+  ArrowLeft,
+  Mail,
+  Lock,
+  User,
+  ArrowRight,
+  Eye,
+  EyeOff,
+} from "lucide-react";
+import { toast } from "sonner";
 
 export default function Register() {
-  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
   const navigate = useNavigate();
 
   const api = import.meta.env.VITE_API_URL;
@@ -13,14 +26,20 @@ export default function Register() {
 
   async function register(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    setError("");
 
     if (!api || !token) {
-      setError("error with the api url or token");
+      toast.error("API configuration error.");
       return;
     }
 
     const form = new FormData(event.currentTarget);
+    if (
+      !form.get("password") ||
+      form.get("password") !== form.get("confirmPassword")
+    ) {
+      toast.error("Passwords do not match.");
+      return;
+    }
     const body = {
       name: form.get("name"),
       email: form.get("email"),
@@ -43,14 +62,15 @@ export default function Register() {
       const data = await response.json();
 
       if (!response.ok) {
-        setError(data.message || "Error with registration");
+        toast.error(data.message || "Unable to create an account.");
         return;
       }
 
       localStorage.setItem("client_token", data.client_token);
+      toast.success("Account created successfully!");
       navigate("/main");
     } catch {
-      setError("Did not succeed to connect with the server");
+      toast.error("Unable to connect to the server.");
     } finally {
       setLoading(false);
     }
@@ -60,7 +80,7 @@ export default function Register() {
     <div className="flex min-h-dvh w-full flex-col bg-[#e9eee8] px-4 py-3 text-gray-900 sm:px-8">
 
       {/* Header */}
-      <header className="mx-auto flex w-full max-w-[960px] items-center justify-start md:translate-y-6">
+      <header className="mx-auto flex w-full max-w-[960px] items-center justify-start">
         <Link
           to="/"
           className="inline-flex items-center gap-2 text-sm text-gray-600 transition-colors hover:text-green-700"
@@ -165,14 +185,85 @@ export default function Register() {
                   />
 
                   <input
-                    type="password"
+                    type={showPassword ? "text" : "password"}
                     id="password"
                     name="password"
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
                     placeholder="Create your password"
                     autoComplete="new-password"
                     required
-                    className="w-full rounded-xl border border-gray-300 bg-gray-50 py-3 pl-11 pr-4 text-sm text-gray-900 outline-none transition-colors placeholder:text-gray-500 focus:border-green-600 focus:ring-2 focus:ring-green-600/20"
+                    className="w-full rounded-xl border border-gray-300 bg-gray-50 py-3 pl-11 pr-12 text-sm text-gray-900 outline-none transition-colors placeholder:text-gray-500 focus:border-green-600 focus:ring-2 focus:ring-green-600/20"
                   />
+
+                  <button
+                    type="button"
+                    title={showPassword ? "Hide password" : "Show password"}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    onClick={() => setShowPassword((previous) => !previous)}
+                    className="absolute right-3 top-1/2 grid h-8 w-8 -translate-y-1/2 cursor-pointer place-items-center rounded-lg text-gray-500 transition-colors hover:bg-green-50 hover:text-green-700"
+                  >
+                    {showPassword ? (
+                      <EyeOff size={18} />
+                    ) : (
+                      <Eye size={18} />
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              {/* Confirm password */}
+              <div>
+                <label
+                  htmlFor="confirmPassword"
+                  className="text-sm font-medium"
+                >
+                  Confirm password
+                </label>
+
+                <div className="relative mt-2">
+                  <Lock
+                    size={18}
+                    className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"
+                  />
+
+                  <input
+                    type={showConfirmPassword ? "text" : "password"}
+                    id="confirmPassword"
+                    name="confirmPassword"
+                    placeholder="Repeat your password"
+                    autoComplete="new-password"
+                    value={confirmPassword}
+                    onChange={(event) =>
+                      setConfirmPassword(event.target.value)
+                    }
+                    required
+                    className="w-full rounded-xl border border-gray-300 bg-gray-50 py-3 pl-11 pr-12 text-sm text-gray-900 outline-none transition-colors placeholder:text-gray-500 focus:border-green-600 focus:ring-2 focus:ring-green-600/20"
+                  />
+
+                  <button
+                    type="button"
+                    title={
+                      showConfirmPassword
+                        ? "Hide password"
+                        : "Show password"
+                    }
+                    aria-label={
+                      showConfirmPassword
+                        ? "Hide password"
+                        : "Show password"
+                    }
+                    onClick={() =>
+                      setShowConfirmPassword((previous) => !previous)
+                    }
+                    className="absolute right-3 top-1/2 grid h-8 w-8 -translate-y-1/2 cursor-pointer place-items-center rounded-lg text-gray-500 transition-colors hover:bg-green-50 hover:text-green-700"
+                  >
+                    {showConfirmPassword ? (
+                      <EyeOff size={18} />
+                    ) : (
+                      <Eye size={18} />
+                    )}
+                  </button>
                 </div>
               </div>
 
@@ -186,18 +277,6 @@ export default function Register() {
                 <ArrowRight size={18} />
               </button>
             </form>
-
-            {/* Error message */}
-            <div aria-live="polite">
-              {error && (
-                <p
-                  role="alert"
-                  className="mt-3 break-words rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"
-                >
-                  {error}
-                </p>
-              )}
-            </div>
 
             {/* Login link */}
             <p className="mt-4 text-center text-sm text-gray-600">

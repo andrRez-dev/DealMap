@@ -19,11 +19,14 @@ import {
   Routes,
 } from "react-router-dom";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 
 function ProtectedAuth() {
   const [status, setStatus] = useState<
     "checking" | "authorized" | "unauthorized" | "error"
   >("checking");
+
+  const [userName, setUserName] = useState("");
 
   useEffect(() => {
     async function checkToken() {
@@ -56,6 +59,8 @@ function ProtectedAuth() {
           localStorage.removeItem("client_token");
           setStatus("unauthorized");
         } else if (response.ok) {
+          const data = await response.json();
+          setUserName(data.user_info?.name ?? "");
           setStatus("authorized");
         } else {
           setStatus("error");
@@ -68,12 +73,31 @@ function ProtectedAuth() {
     void checkToken();
   }, []);
 
+  useEffect(() => {
+    if (status === "error") {
+      toast.error("Unable to verify authorization.", {
+        id: "authorization-error",
+      });
+    }
+  }, [status]);
+
   if (status === "checking") return <p>Checking authorization</p>;
   if (status === "unauthorized") return <Navigate to="/login" replace />;
-  if (status === "error")
-    return <p>Did not succeed to check the authorization</p>;
+  if (status === "error") {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#e9eee8] p-4">
+        <button
+          type="button"
+          onClick={() => window.location.reload()}
+          className="rounded-xl bg-green-700 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-green-800"
+        >
+          Try again
+        </button>
+      </div>
+    );
+  }
 
-  return <Outlet />;
+  return <Outlet context={{ userName }} />;
 }
 
 export default function App() {
@@ -82,31 +106,31 @@ export default function App() {
       <main className="w-full min-w-0 min-h-screen h-screen">
         <Routes>
           <Route
-  path="/"
-  element={
-    <PageTransition key="landing">
-      <InfoPage />
-    </PageTransition>
-  }
-/>
+            path="/"
+            element={
+              <PageTransition key="landing">
+                <InfoPage />
+              </PageTransition>
+            }
+          />
 
-<Route
-  path="/login"
-  element={
-    <PageTransition key="login">
-      <Login />
-    </PageTransition>
-  }
-/>
+          <Route
+            path="/login"
+            element={
+              <PageTransition key="login">
+                <Login />
+              </PageTransition>
+            }
+          />
 
-<Route
-  path="/register"
-  element={
-    <PageTransition key="register">
-      <Register />
-    </PageTransition>
-  }
-/>
+          <Route
+            path="/register"
+            element={
+              <PageTransition key="register">
+                <Register />
+              </PageTransition>
+            }
+          />
 
           <Route element={<ProtectedAuth />}>
             {/* Outlet */}
@@ -122,13 +146,13 @@ export default function App() {
           </Route>
 
           <Route
-  path="*"
-  element={
-    <PageTransition key="404" duration={0.6}>
-      <NotFoundPage />
-    </PageTransition>
-  }
-/>
+            path="*"
+            element={
+              <PageTransition key="404" duration={0.6}>
+                <NotFoundPage />
+              </PageTransition>
+            }
+          />
         </Routes>
       </main>
     </BrowserRouter>

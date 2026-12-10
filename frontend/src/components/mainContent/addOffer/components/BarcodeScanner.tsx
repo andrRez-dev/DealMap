@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import {
   BrowserMultiFormatReader,
   type IScannerControls,
@@ -14,6 +15,14 @@ export default function BarcodeScanner({ onClose, onDetected }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [error, setError] = useState("");
   const [isCameraReady, setIsCameraReady] = useState(false);
+
+  useEffect(() => {
+    if (error) {
+      toast.error(error, {
+        id: "barcode-scanner-error",
+      });
+    }
+  }, [error]);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -152,11 +161,6 @@ export default function BarcodeScanner({ onClose, onDetected }: Props) {
             ? "Point the camera at the barcode."
             : "Starting camera…"}
         </p>
-        {error && (
-          <p className="mt-2 text-sm text-red-700" role="alert">
-            {error}
-          </p>
-        )}
       </div>
     </div>
   );

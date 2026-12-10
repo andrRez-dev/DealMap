@@ -1,7 +1,10 @@
+import { useEffect } from "react";
+import { toast } from "sonner";
 import { useQuery } from "@tanstack/react-query";
 import { getRequestHeaders, readResponse } from "../shared/api";
 import OfferCard from "../shared/offerCard/OfferCard";
 import { type Offer } from "../shared/types";
+import OfferSkeleton from "../shared/OfferSkeleton";
 
 type FavoritesResponse = {
   favorites: Offer[];
@@ -40,6 +43,14 @@ export default function FavoriteContent() {
     queryFn: () => fetchFavorites(),
   });
 
+  useEffect(() => {
+    if (error) {
+      toast.error(error.message, {
+        id: "favorites-load-error",
+      });
+    }
+  }, [error]);
+
   return (
     <div className="mx-auto min-h-full w-full min-w-0 max-w-7xl px-3 py-4 sm:px-6 sm:py-6 lg:px-10">
       <h2 className="text-lg font-semibold text-[#26332a] sm:text-xl lg:text-2xl">Your favorites</h2>
@@ -47,22 +58,7 @@ export default function FavoriteContent() {
         Your saved deals are on their way
       </p>
 
-      {isPending && (
-        <p
-          className="rounded-xl border border-[#e3eae0] bg-white p-5 text-sm text-gray-500 shadow-sm"
-          role="status"
-        >
-          Loading offers…
-        </p>
-      )}
-      {error?.message && (
-        <p
-          className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-          role="alert"
-        >
-          {error.message}
-        </p>
-      )}
+      {isPending && <OfferSkeleton count={3} />}
 
       {!isPending && !error?.message && favorites.length === 0 && (
         <p className="rounded-xl border border-dashed border-[#d9e3d6] bg-white px-3 py-6 text-center text-sm text-gray-500 sm:p-8">

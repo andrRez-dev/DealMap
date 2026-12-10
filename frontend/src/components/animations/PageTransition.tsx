@@ -16,18 +16,18 @@ export default function PageTransition({
     <motion.div
       className="h-full w-full min-w-0"
       initial={reduceMotion ? false : { opacity: 0 }}
-animate={{ opacity: 1 }}
-exit={{
-  opacity: 0,
-  transition: {
-    duration: reduceMotion ? 0 : 0.15,
-    ease: "easeIn",
-  },
-}}
-transition={{
-  duration: reduceMotion ? 0 : duration,
-  ease: "easeOut",
-}}
+      animate={{ opacity: 1 }}
+      exit={{
+        opacity: 0,
+        transition: {
+          duration: reduceMotion ? 0 : 0.15,
+          ease: "easeIn",
+        },
+      }}
+      transition={{
+        duration: reduceMotion ? 0 : duration,
+        ease: "easeOut",
+      }}
     >
       {children}
     </motion.div>

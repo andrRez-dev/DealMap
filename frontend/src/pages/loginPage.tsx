@@ -2,11 +2,19 @@ import GoogleIcon from "@mui/icons-material/Google";
 import LoginImg from "../components/images/loginImg.png";
 import { Link, useNavigate } from "react-router-dom";
 import { useState, type SubmitEvent } from "react";
-import { ArrowLeft, Mail, Lock, ArrowRight } from "lucide-react";
+import {
+  ArrowLeft,
+  Mail,
+  Lock,
+  ArrowRight,
+  Eye,
+  EyeOff,
+} from "lucide-react";
+import { toast } from "sonner";
 
 export default function Login() {
-  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const navigate = useNavigate();
 
@@ -15,10 +23,9 @@ export default function Login() {
 
   async function login(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    setError("");
 
     if (!api || !token) {
-      setError("error with the api url or token");
+      toast.error("API configuration error.");
       return;
     }
 
@@ -43,14 +50,15 @@ export default function Login() {
       const data = await response.json();
 
       if (!response.ok) {
-        setError(data.message || "error with login");
+        toast.error(data.message || "Unable to sign in.");
         return;
       }
 
       localStorage.setItem("client_token", data.client_token);
+      toast.success("Successfully signed in!");
       navigate("/main");
     } catch {
-      setError("did not succeed to connect with the server");
+      toast.error("Unable to connect to the server.");
     } finally {
       setLoading(false);
     }
@@ -138,14 +146,28 @@ export default function Login() {
                   />
 
                   <input
-                    type="password"
+                    type={showPassword ? "text" : "password"}
                     id="password"
                     name="password"
                     placeholder="Enter your password"
                     autoComplete="current-password"
                     required
-                    className="w-full rounded-xl border border-gray-300 bg-gray-50 py-3 pl-11 pr-4 text-sm text-gray-900 outline-none transition-colors placeholder:text-gray-500 focus:border-green-600 focus:ring-2 focus:ring-green-600/20"
+                    className="w-full rounded-xl border border-gray-300 bg-gray-50 py-3 pl-11 pr-12 text-sm text-gray-900 outline-none transition-colors placeholder:text-gray-500 focus:border-green-600 focus:ring-2 focus:ring-green-600/20"
                   />
+
+                  <button
+                    type="button"
+                    title={showPassword ? "Hide password" : "Show password"}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    onClick={() => setShowPassword((previous) => !previous)}
+                    className="absolute right-3 top-1/2 grid h-8 w-8 -translate-y-1/2 cursor-pointer place-items-center rounded-lg text-gray-500 transition-colors hover:bg-green-50 hover:text-green-700"
+                  >
+                    {showPassword ? (
+                      <EyeOff size={18} />
+                    ) : (
+                      <Eye size={18} />
+                    )}
+                  </button>
                 </div>
               </div>
 
@@ -159,18 +181,6 @@ export default function Login() {
                 <ArrowRight size={18} />
               </button>
             </form>
-
-            {/* Error message */}
-            <div aria-live="polite">
-              {error && (
-                <p
-                  role="alert"
-                  className="mt-3 break-words rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"
-                >
-                  {error}
-                </p>
-              )}
-            </div>
 
             {/* Divider */}
             <div className="my-3 flex items-center gap-4">
