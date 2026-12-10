@@ -8,6 +8,7 @@ use App\Http\Controllers\StoresController;
 use App\Http\Controllers\VotesController;
 use App\Http\Controllers\UsersController;
 use App\Http\Controllers\FavoritesController;
+use App\Http\Controllers\ProductPhotosController;
 use App\Models\Offer;
 use App\Support\ClientTokenResolver;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
@@ -52,19 +53,17 @@ Route::get('/user/change-email', [UsersController::class, 'verifyNewEmail'])
 Route::get('/offers', [OffersController::class, 'index'])
 ->middleware('auth:sanctum');
 
-Route::get('/offers/by-category/{category_id}', [OffersController::class, 'offers_by_category'])
-->middleware('auth:sanctum');
-
 Route::get('/offers/by-radius', [OffersController::class, 'offers_by_radius'])
 ->middleware('auth:sanctum');
 
 Route::get('/offers/form', [OffersController::class, 'form'])
 ->middleware('auth:sanctum');
 
-Route::get('/offers/by-store/{id}', [OffersController::class, 'offers_by_store'])
-->middleware('auth:sanctum');
 
 Route::post('/offers/create', [OffersController::class, 'store'])
+->middleware('auth:sanctum');
+
+Route::post('/offers/uploadPhoto', [ProductPhotosController::class, 'uploadPhoto'])
 ->middleware('auth:sanctum');
 
 Route::patch('/offers/setInactive', [OffersController::class, 'setInactive'])

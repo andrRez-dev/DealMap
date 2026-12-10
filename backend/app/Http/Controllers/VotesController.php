@@ -18,11 +18,12 @@ class VotesController extends Controller
         string $offer,
         ClientTokenResolver $tokenResolver
     ): JsonResponse {
+        $user = $tokenResolver->resolveUser($request, required: true)
+            ?? abort(401, 'A user access token is required.');
+
         $validated = $request->validate([
             'vote' => ['required', 'in:works,expired'],
         ]);
-        $user = $tokenResolver->resolveUser($request, required: true)
-            ?? abort(401, 'A user access token is required.');
 
         $result = DB::transaction(function () use ($offer, $validated, $user) {
             $offerRecord = Offer::query()

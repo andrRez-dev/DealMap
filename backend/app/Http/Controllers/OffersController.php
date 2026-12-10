@@ -5,6 +5,7 @@ use App\Models\Offer;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\Store;
+use App\Models\ProductPhotos;
 use App\Support\ClientTokenResolver;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -12,9 +13,12 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Storage;
 
 use Dedoc\Scramble\Attributes\BodyParameter;
 use Dedoc\Scramble\Attributes\QueryParameter;
+
+use function PHPUnit\Framework\isEmpty;
 
 class OffersController extends Controller
 {
@@ -46,6 +50,7 @@ class OffersController extends Controller
             ->with([
                 'product:id,name,unit,category_id',
                 'product.category:id,name',
+                'product.product_photos:id,product_id,path',
                 'store:id,name,brand,address,city,latitude,longitude',
             ])
             ->withCount([
@@ -68,6 +73,15 @@ class OffersController extends Controller
             ->map(function (Offer $offer) use ($userId): array {
                 $vote = $userId === null ? null : $offer->votes->first();
 
+                $pathPhoto = $offer->product->product_photos->first()?->path;
+                $photoUrl = null;
+                if($pathPhoto != null){
+                    $photoUrl = parse_url($pathPhoto, PHP_URL_SCHEME) !== null
+                    ? $pathPhoto
+                    : Storage::disk('public')->url($pathPhoto);
+                }
+                
+
                 return [
                     'id' => $offer->id,
                     'discounted_price' => $offer->discounted_price,
@@ -77,6 +91,7 @@ class OffersController extends Controller
                     'expires_at' => $offer->expires_at,
                     'created_at' => $offer->created_at,
                     'product_name' => $offer->product->name,
+                    'product_photo' => $photoUrl,
                     'category_name' => $offer->product->category?->name,
                     'product_unit' => $offer->product->unit,
                     'store_name' => $offer->store->name,
@@ -98,157 +113,6 @@ class OffersController extends Controller
         return response()->json($offers);
     }
 
-    /**
-     * Getting offers by store
-     *
-     */
-
-    public function offers_by_store(Request $request, ClientTokenResolver $tokenResolver) : JsonResponse{
-        $user = $tokenResolver->resolveUser($request, required: true)
-            ?? abort(401, 'A user access token is required.');
-
-        $request->merge(['id' => $request->route('id')]);
-
-        $validated = $request->validate([
-            'id' => "required|exists:stores,id",
-        ]);
-
-        $userId = $user->id;
-        $offers_list = Offer::query()
-                            ->where('store_id', $validated['id'])
-                            ->with([
-                                'product:id,name,unit,category_id',
-                                'product.category:id,name',
-                                'store:id,name,brand,address,city',
-                                'votes' => fn (HasMany $votes) => $votes
-                                    ->where('user_id', $userId)
-                                    ->select(['offer_id', 'user_id', 'vote', 'created_at']),
-                            ])
-                            ->withCount([
-                                'votes as works_votes' => fn (Builder $query) => $query->where('vote', 'works'),
-                                'votes as expired_votes' => fn (Builder $query) => $query->where('vote', 'expired'),
-                            ])
-                            ->where('is_active', true)
-                            ->where(function (Builder $query): void {
-                                $query->whereNull('expires_at')
-                                    ->orWhereDate('expires_at', '>=', today());
-                            })
-                            ->limit(10)
-                            ->get()
-                            ->map(function (Offer $offer) use ($userId): array {
-                                $vote = $userId === null ? null : $offer->votes->first();
-
-
-                                return [
-                                    'id' => $offer->id,
-                                    'discounted_price' => $offer->discounted_price,
-                                    'discount_percent' => $offer->discount_percent,
-                                    'original_price' => $offer->original_price,
-                                    'starts_at' => $offer->starts_at,
-                                    'expires_at' => $offer->expires_at,
-                                    'created_at' => $offer->created_at,
-                                    'product_name' => $offer->product->name,
-                                    'category_name' => $offer->product->category?->name,
-                                    'product_unit' => $offer->product->unit,
-                                    'store_name' => $offer->store->name,
-                                    'store_brand' => $offer->store->brand,
-                                    'store_address' => $offer->store->address,
-                                    'store_city' => $offer->store->city,
-                                    'store_latitude' => $offer->store->latitude,
-                                    'store_longitude' => $offer->store->longitude,
-                                    'works_votes' => $offer->works_votes,
-                                    'expired_votes' => $offer->expired_votes,
-                                    'my_vote' => $vote === null ? null : [
-                                        'offer_id' => $vote->offer_id,
-                                        'vote' => $vote->vote,
-                                        'created_at' => $vote->created_at,
-                                    ],
-                                ];
-                            });
-
-        return response()->json([
-            'message' => 'Successfull',
-            'offers' => $offers_list
-        ], 200);
-    }
-
-    /**
-     * Getting offers by category
-     */
-
-    public function offers_by_category(
-        Request $request,
-        string $category_id,
-        ClientTokenResolver $tokenResolver
-    ){
-        $user = $tokenResolver->resolveUser($request, required: true)
-            ?? abort(401, 'A user access token is required.');
-
-        $request->merge(['category_id' => $category_id]);
-        $validated = $request->validate([
-            'category_id' => 'required|exists:categories,id',
-        ]);
-
-        $userId = $user->id;
-        $offers_list = Offer::query()
-                            ->whereHas('product', function($query) use ($validated){
-                                $query->where('category_id' , $validated['category_id']);
-                            })
-                            ->with([
-                                'product:id,name,unit,category_id',
-                                'product.category:id,name',
-                                'store:id,name,brand,address,city',
-                                'votes' => fn (HasMany $votes) => $votes
-                                    ->where('user_id', $userId)
-                                    ->select(['offer_id', 'user_id', 'vote', 'created_at']),
-                            ])
-                            ->withCount([
-                                'votes as works_votes' => fn (Builder $query) => $query->where('vote', 'works'),
-                                'votes as expired_votes' => fn (Builder $query) => $query->where('vote', 'expired'),
-                            ])
-                            ->where('is_active', true)
-                            ->where(function (Builder $query): void {
-                                $query->whereNull('expires_at')
-                                    ->orWhereDate('expires_at', '>=', today());
-                            })
-                            ->limit(10)
-                            ->get()
-                            ->map(function (Offer $offer) use ($userId): array {
-                                $vote = $userId === null ? null : $offer->votes->first();
-                                
-
-                                return [
-                                    'id' => $offer->id,
-                                    'discounted_price' => $offer->discounted_price,
-                                    'discount_percent' => $offer->discount_percent,
-                                    'original_price' => $offer->original_price,
-                                    'starts_at' => $offer->starts_at,
-                                    'expires_at' => $offer->expires_at,
-                                    'created_at' => $offer->created_at,
-                                    'product_name' => $offer->product->name,
-                                    'category_name' => $offer->product->category?->name,
-                                    'product_unit' => $offer->product->unit,
-                                    'store_name' => $offer->store->name,
-                                    'store_brand' => $offer->store->brand,
-                                    'store_address' => $offer->store->address,
-                                    'store_city' => $offer->store->city,
-                                    'store_latitude' => $offer->store->latitude,
-                                    'store_longitude' => $offer->store->longitude,
-                                    'works_votes' => $offer->works_votes,
-                                    'expired_votes' => $offer->expired_votes,
-                                    'my_vote' => $vote === null ? null : [
-                                        'offer_id' => $vote->offer_id,
-                                        'vote' => $vote->vote,
-                                        'created_at' => $vote->created_at,
-                                    ],
-                                ];
-                            });
-
-        return response()->json([
-            'message' => 'Successfull',
-            'offers' => $offers_list
-        ], 200);
-    }
 
     /**
      * Getting offers in radius
@@ -292,6 +156,7 @@ class OffersController extends Controller
         $offers_response = Offer::query()
             ->with([
                 'product:id,name,category_id',
+                'product.product_photo:id, path',
                 'product.category:id,name',
                 'store:id,name,address',
                 'user:id,name',
@@ -310,6 +175,7 @@ class OffersController extends Controller
             ->get()
             ->map(fn ($offer) => [
                 'product_name' => $offer->product?->name,
+                'product_photo_path' => $offer->product?->product_photo?->path,
                 'category_name' => $offer->product?->category?->name,
                 'store_name' => $offer->store?->name,
                 'store_address' => $offer->store?->address,
@@ -412,7 +278,8 @@ class OffersController extends Controller
     
 
     public function store(Request $request, ClientTokenResolver $tokenResolver): JsonResponse{
-        
+        $uploadFileToken = null;
+
         $user = $tokenResolver->resolveUser($request, required: true)
             ?? abort(401, 'A user access token is required.');
         
@@ -424,6 +291,7 @@ class OffersController extends Controller
             'product.name' => 'required_if_declined:product.exists|string|max:40|min:3',
             'product.unit' => 'required_if_declined:product.exists|string|in:kg,l,vnt',
             'product.barcode' => 'nullable|string|max:13',
+            'product.image_url' => 'active_url',
             'store_id' => 'required|string|uuid:4|exists:stores,id',
             'starts_at' => ['required', 'date_format:Y-m-d', Rule::date()->between(today()->subDays(7), today()->addDays(7))],
             'expires_at' => ['nullable', 'date_format:Y-m-d', Rule::date()->between(today(), today()->addDays(30))],
@@ -443,6 +311,16 @@ class OffersController extends Controller
                 'barcode' => $request['product.barcode'],
                 'is_active' => true
             ]);
+            if (!empty($request->input('product.image_url'))) {
+                ProductPhotos::create([
+                    'product_id' => $product->id,
+                    'disk' => "external",
+                    'path' => $request['product.image_url'],
+                ]);
+            }
+            else{
+                $uploadFileToken = $user->createToken('temporary-file-upload', ['file:upload'], now()->addMinutes(5));
+            }
         }
         if($request['discounted_price'] == null){
             $discounted_price = $request['original_price'] * (1 - $request['discount_percent'] * 0.01);
@@ -472,6 +350,7 @@ class OffersController extends Controller
             'offer' => [
                 'id' => $offer->id,
                 'product_id' => $offer->product_id,
+                'upload_product_photo_token' => $uploadFileToken?->plainTextToken,
                 'store_id' => $offer->store_id,
                 'created_at' => $offer->created_at,
                 'title' => "-" . $offer->discount_percent . "% for " . $offer->product->name

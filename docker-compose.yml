@@ -36,6 +36,7 @@ services:
       - DB_PASSWORD=dealmap
     volumes:
       - ./backend:/var/www/html
+      - ./backend/docker/php/uploads.ini:/usr/local/etc/php/conf.d/uploads.ini
     depends_on:
       db:
         condition: service_healthy
