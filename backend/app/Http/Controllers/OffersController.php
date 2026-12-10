@@ -268,8 +268,8 @@ class OffersController extends Controller
         $offers_response = [];
 
         $validator = Validator::make($request->all(), [
-            'longitude' => 'required|decimal:3',
-            'latitude' => 'required|decimal:3',
+            'longitude' => 'required|numeric:strict|decimal:0,15',
+            'latitude' => 'required|numeric:strict|decimal:0,15',
             'radius' => 'required|min:1|max:10'
         ]);
 
