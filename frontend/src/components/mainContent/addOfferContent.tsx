@@ -1,4 +1,5 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { toast } from "sonner";
 import { useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getRequestHeaders, readResponse } from "../shared/api";
@@ -15,14 +16,14 @@ type CreateOfferResponse = {
 
 type CreateOfferInput = {
   product:
-    | { exists: true; id: string }
-    | {
-        exists: false;
-        category_id: string;
-        name: string;
-        unit: string;
-        barcode?: string;
-      };
+  | { exists: true; id: string }
+  | {
+    exists: false;
+    category_id: string;
+    name: string;
+    unit: string;
+    barcode?: string;
+  };
   store_id: string;
   title: string;
   description: string | null;
@@ -67,8 +68,6 @@ function getDateAfterDays(days: number): string {
 export default function AddOfferContent() {
   const [searchParams] = useSearchParams();
   const preferredStoreId = searchParams.get("store");
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
   const [isBarcodeSearching, setIsBarcodeSearching] = useState(false);
   const queryClient = useQueryClient();
 
@@ -97,7 +96,14 @@ export default function AddOfferContent() {
 
   const isLoadingForm = isStoresLoading || isCategoriesLoading;
   const formDataError = storesError ?? categoriesError;
-  const errorMessage = error || formDataError?.message;
+
+  useEffect(() => {
+    if (formDataError) {
+      toast.error(formDataError.message, {
+        id: "add-offer-form-error",
+      });
+    }
+  }, [formDataError]);
 
   const [isNewProduct, setIsNewProduct] = useState(false);
   const productSearch = useProductSearch(import.meta.env.VITE_API_URL);
@@ -138,7 +144,7 @@ export default function AddOfferContent() {
     onSuccess: async (data) => {
       await queryClient.invalidateQueries({ queryKey: ["offers"] });
 
-      setSuccess(data.message || "Offer added successfully.");
+      toast.success(data.message || "Offer added successfully.");
       setStoreId("");
       productSearch.reset();
       setProductDraft((draft) => ({
@@ -153,7 +159,7 @@ export default function AddOfferContent() {
       setExpiresAt("");
     },
     onError: (submitError: unknown) => {
-      setError(
+      toast.error(
         submitError instanceof Error
           ? submitError.message
           : "Unable to create offer.",
@@ -166,7 +172,7 @@ export default function AddOfferContent() {
   function chooseProduct(product: Product): void {
     productSearch.selectProduct(product);
     setTitle(product.name);
-    setError("");
+
   }
 
   function handleBarcodeProductFound(
@@ -211,17 +217,17 @@ export default function AddOfferContent() {
       ...emptyProductDraft(),
       unit: draft.unit,
     }));
-    setError("");
-    setSuccess("");
+
+
   }
 
   function submitOffer(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
-    setError("");
-    setSuccess("");
+
+
 
     if (!isNewProduct && !productSearch.selectedProduct) {
-      setError("Select an existing product or add a new one.");
+      toast.error("Select an existing product or add a new one.");
       return;
     }
 
@@ -236,24 +242,24 @@ export default function AddOfferContent() {
       !validPrice(originalPrice, original) ||
       !validPrice(discountedPrice, discounted)
     ) {
-      setError(
+      toast.error(
         "Enter both prices as positive numbers with no more than two decimal places.",
       );
       return;
     }
 
     if (discounted >= original) {
-      setError("The discounted price must be lower than the original price.");
+      toast.error("The discounted price must be lower than the original price.");
       return;
     }
 
     if (isNewProduct && productDraft.name.trim().length < 3) {
-      setError("Product names must contain at least 3 characters.");
+      toast.error("Product names must contain at least 3 characters.");
       return;
     }
 
     if (isNewProduct && !productDraft.category_id) {
-      setError("Select a product category.");
+      toast.error("Select a product category.");
       return;
     }
 
@@ -263,18 +269,18 @@ export default function AddOfferContent() {
     );
     const product: CreateOfferInput["product"] = productSearch.selectedProduct
       ? {
-          exists: true,
-          id: productSearch.selectedProduct.id,
-        }
+        exists: true,
+        id: productSearch.selectedProduct.id,
+      }
       : {
-          exists: false,
-          category_id: productDraft.category_id,
-          name: productDraft.name.trim(),
-          unit: productDraft.unit,
-          ...(productDraft.barcode.trim()
-            ? { barcode: productDraft.barcode.trim() }
-            : {}),
-        };
+        exists: false,
+        category_id: productDraft.category_id,
+        name: productDraft.name.trim(),
+        unit: productDraft.unit,
+        ...(productDraft.barcode.trim()
+          ? { barcode: productDraft.barcode.trim() }
+          : {}),
+      };
 
     const body = {
       product,
@@ -300,23 +306,6 @@ export default function AddOfferContent() {
         <p className="mt-1 text-sm text-gray-500">
           Add a product, store, and discounted price.
         </p>
-
-        {errorMessage && (
-          <p
-            className="mt-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
-            role="alert"
-          >
-            {errorMessage}
-          </p>
-        )}
-        {success && (
-          <p
-            className="mt-5 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800"
-            role="status"
-          >
-            {success}
-          </p>
-        )}
 
         {isLoadingForm ? (
           <p className="mt-6 text-sm text-gray-500">Loading form data…</p>

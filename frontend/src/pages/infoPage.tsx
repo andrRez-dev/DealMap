@@ -279,7 +279,7 @@ export default function InfoPage() {
                 <ScrollReveal
                   key={number}
                   delay={(Number(number) - 1) * 0.1}
-                  >
+                >
                   <div className="w-14 h-14 	bg-green-200 text-green-800 rounded-full flex items-center justify-center font-bold text-lg">
                     {number}
                   </div>

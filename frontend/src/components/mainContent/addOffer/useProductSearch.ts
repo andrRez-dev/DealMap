@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { getRequestHeaders, readResponse } from "../../shared/api";
 import { type Product } from "./types";
 
@@ -12,6 +13,14 @@ export default function useProductSearch(api: string | undefined) {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [error, setError] = useState("");
   const [isSearching, setIsSearching] = useState(false);
+
+  useEffect(() => {
+    if (error) {
+      toast.error(error, {
+        id: "product-search-error",
+      });
+    }
+  }, [error]);
 
   useEffect(() => {
     const searchQuery = query.trim();
