@@ -15,10 +15,10 @@ import {
 import { Link, useOutletContext } from "react-router-dom";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MapPin } from "lucide-react";
-import { fetchStores, fetchOffers } from "../shared/fetchData";
+import { fetchStores, fetchOffers } from "../shared/api/fetchData";
 import type { Store } from "../shared/types";
 import "leaflet/dist/leaflet.css";
-import LocateMe from "../shared/LocateMe";
+import LocateMe from "../shared/hooks/LocateMe";
 
 type LocatedStore = Store & {
   latitude: number;
@@ -46,12 +46,7 @@ const initialMapZoom = 13;
 const storeIcon = divIcon({
   className: "",
   html: renderToStaticMarkup(
-    <MapPin
-      size={26}
-      color="#15803d"
-      fill="#ffffff"
-      strokeWidth={2.5}
-    />,
+    <MapPin size={26} color="#15803d" fill="#ffffff" strokeWidth={2.5} />,
   ),
   iconAnchor: [16, 32],
   popupAnchor: [0, -32],
@@ -100,11 +95,7 @@ function FitStores({
   return null;
 }
 
-function CaptureMapView({
-  onChange,
-}: {
-  onChange: (view: MapView) => void;
-}) {
+function CaptureMapView({ onChange }: { onChange: (view: MapView) => void }) {
   const map = useMap();
 
   useMapEvents({
@@ -124,13 +115,11 @@ function CaptureMapView({
 export default function MapContent() {
   const cartoApiKey = import.meta.env.VITE_CARTO_API_KEY;
 
-  const [userPosition, setUserPosition] =
-    useState<UserPosition | null>(null);
+  const [userPosition, setUserPosition] = useState<UserPosition | null>(null);
 
   const [locationError, setLocationError] = useState("");
 
-  const { mapView, setMapView } =
-    useOutletContext<MapOutletContext>();
+  const { mapView, setMapView } = useOutletContext<MapOutletContext>();
 
   // Load stores
   const {
@@ -179,9 +168,7 @@ export default function MapContent() {
   // User geolocation
   useEffect(() => {
     if (!navigator.geolocation) {
-      setLocationError(
-        "Geolocation is not supported by this browser.",
-      );
+      setLocationError("Geolocation is not supported by this browser.");
       return;
     }
 
@@ -198,13 +185,9 @@ export default function MapContent() {
         if (error.code === error.PERMISSION_DENIED) {
           setLocationError("Location access was denied.");
         } else if (error.code === error.POSITION_UNAVAILABLE) {
-          setLocationError(
-            "Your location is currently unavailable.",
-          );
+          setLocationError("Your location is currently unavailable.");
         } else {
-          setLocationError(
-            "Unable to determine your location.",
-          );
+          setLocationError("Unable to determine your location.");
         }
       },
       {
@@ -222,7 +205,6 @@ export default function MapContent() {
       aria-label="Interactive map"
       className="relative isolate h-full w-full min-h-0 min-w-0 p-2 sm:p-3 md:p-4"
     >
-
       {!error && !isLoading && stores.length === 0 && (
         <p className="absolute left-4 right-16 top-4 z-1000 rounded-lg bg-white px-3 py-2 text-xs text-gray-700 shadow sm:left-6 sm:top-6 sm:text-sm">
           No stores with valid coordinates found.
@@ -247,18 +229,12 @@ export default function MapContent() {
           url={`https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=${cartoApiKey}`}
         />
 
-        <FitStores
-          stores={stores}
-          shouldFit={!mapView}
-        />
+        <FitStores stores={stores} shouldFit={!mapView} />
 
         {/* User location */}
         {userPosition && (
           <CircleMarker
-            center={[
-              userPosition.latitude,
-              userPosition.longitude,
-            ]}
+            center={[userPosition.latitude, userPosition.longitude]}
             radius={8}
             pathOptions={{
               color: "#ffffff",
@@ -282,9 +258,7 @@ export default function MapContent() {
 
           const bestDiscount = Math.max(
             0,
-            ...storeOffers.map(
-              (offer) => Number(offer.discount_percent) || 0,
-            ),
+            ...storeOffers.map((offer) => Number(offer.discount_percent) || 0),
           );
 
           return (
@@ -297,9 +271,7 @@ export default function MapContent() {
               }}
             >
               <Popup minWidth={160} maxWidth={220}>
-                <strong className="text-sm text-gray-900">
-                  {store.name}
-                </strong>
+                <strong className="text-sm text-gray-900">{store.name}</strong>
 
                 {store.address && (
                   <div className="mt-1 text-xs text-gray-500">

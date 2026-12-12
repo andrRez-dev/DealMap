@@ -1,6 +1,6 @@
 import { Heart } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { getRequestHeaders, readResponse } from "../../api";
+import { getRequestHeaders, readResponse } from "../../api/api";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -47,18 +47,14 @@ export default function ManageFavorites({ offerId }: Props) {
       setIsFavorite(shouldBeFavorite);
 
       toast.success(
-        shouldBeFavorite
-          ? "Added to favorites."
-          : "Removed from favorites.",
+        shouldBeFavorite ? "Added to favorites." : "Removed from favorites.",
       );
 
       await queryClient.invalidateQueries({ queryKey: ["favorites"] });
     },
     onError: (error) => {
       toast.error(
-        error instanceof Error
-          ? error.message
-          : "Unable to update favorites.",
+        error instanceof Error ? error.message : "Unable to update favorites.",
       );
     },
   });

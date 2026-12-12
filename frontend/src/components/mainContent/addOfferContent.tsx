@@ -2,13 +2,13 @@ import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { getRequestHeaders, readResponse } from "../shared/api";
-import { fetchCategories, fetchStores } from "../shared/fetchData";
-import OfferFields from "./addOffer/components/OfferFields";
-import ProductFields from "./addOffer/components/ProductFields";
-import type { BarcodeSearchResult } from "./addOffer/components/ProductBarcodeField";
-import useProductSearch from "./addOffer/useProductSearch";
-import type { ProductDraft, Product } from "./addOffer/types";
+import { getRequestHeaders, readResponse } from "../shared/api/api";
+import { fetchCategories, fetchStores } from "../shared/api/fetchData";
+import OfferFields from "./addOfferParts/components/OfferFields";
+import ProductFields from "./addOfferParts/components/ProductFields";
+import type { BarcodeSearchResult } from "./addOfferParts/components/ProductBarcodeField";
+import useProductSearch from "./addOfferParts/useProductSearch";
+import type { ProductDraft, Product } from "./addOfferParts/types";
 
 type CreateOfferResponse = {
   message?: string;
@@ -26,14 +26,14 @@ type CreateOfferResult = {
 
 type CreateOfferInput = {
   product:
-  | { exists: true; id: string }
-  | {
-    exists: false;
-    category_id: string;
-    name: string;
-    unit: string;
-    barcode?: string;
-  };
+    | { exists: true; id: string }
+    | {
+        exists: false;
+        category_id: string;
+        name: string;
+        unit: string;
+        barcode?: string;
+      };
   store_id: string;
   title: string;
   description: string | null;
@@ -132,9 +132,10 @@ export default function AddOfferContent() {
   const [expiresAt, setExpiresAt] = useState("");
 
   const createOfferMutation = useMutation({
-    mutationFn: async (
-      input: { body: CreateOfferInput; productPhoto: File | null },
-    ): Promise<CreateOfferResult> => {
+    mutationFn: async (input: {
+      body: CreateOfferInput;
+      productPhoto: File | null;
+    }): Promise<CreateOfferResult> => {
       const api = import.meta.env.VITE_API_URL;
 
       if (!api) {
@@ -201,9 +202,7 @@ export default function AddOfferContent() {
           `Offer created, but the product photo could not be uploaded: ${result.photoUploadError}`,
         );
       } else {
-        toast.success(
-          result.response.message || "Offer added successfully.",
-        );
+        toast.success(result.response.message || "Offer added successfully.");
       }
       setStoreId("");
       productSearch.reset();
@@ -233,7 +232,6 @@ export default function AddOfferContent() {
   function chooseProduct(product: Product): void {
     productSearch.selectProduct(product);
     setTitle(product.name);
-
   }
 
   function handleBarcodeProductFound(
@@ -280,14 +278,10 @@ export default function AddOfferContent() {
       ...emptyProductDraft(),
       unit: draft.unit,
     }));
-
-
   }
 
   function submitOffer(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
-
-
 
     if (!isNewProduct && !productSearch.selectedProduct) {
       toast.error("Select an existing product or add a new one.");
@@ -312,7 +306,9 @@ export default function AddOfferContent() {
     }
 
     if (discounted >= original) {
-      toast.error("The discounted price must be lower than the original price.");
+      toast.error(
+        "The discounted price must be lower than the original price.",
+      );
       return;
     }
 
@@ -337,18 +333,18 @@ export default function AddOfferContent() {
     );
     const product: CreateOfferInput["product"] = productSearch.selectedProduct
       ? {
-        exists: true,
-        id: productSearch.selectedProduct.id,
-      }
+          exists: true,
+          id: productSearch.selectedProduct.id,
+        }
       : {
-        exists: false,
-        category_id: productDraft.category_id,
-        name: productDraft.name.trim(),
-        unit: productDraft.unit,
-        ...(productDraft.barcode.trim()
-          ? { barcode: productDraft.barcode.trim() }
-          : {}),
-      };
+          exists: false,
+          category_id: productDraft.category_id,
+          name: productDraft.name.trim(),
+          unit: productDraft.unit,
+          ...(productDraft.barcode.trim()
+            ? { barcode: productDraft.barcode.trim() }
+            : {}),
+        };
 
     const body = {
       product,

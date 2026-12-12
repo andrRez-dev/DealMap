@@ -1,5 +1,5 @@
 import { getRequestHeaders, readResponse } from "./api";
-import type { Category, Store, Offer } from "./types";
+import type { Category, Store, Offer } from "../types";
 
 type StoresResponse = {
   stores?: Store[];

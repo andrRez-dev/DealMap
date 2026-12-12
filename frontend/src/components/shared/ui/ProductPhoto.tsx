@@ -24,7 +24,7 @@ export default function ProductPhoto({ photoUrl, className = "" }: Props) {
       />
       {isOpen && (
         <div
-          className="fixed inset-0 z-[2000] flex items-center justify-center bg-black/80 p-4"
+          className="fixed inset-0 z-2000 flex items-center justify-center bg-black/80 p-4"
           onClick={() => setIsOpen(false)}
         >
           <button

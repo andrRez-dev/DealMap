@@ -2,15 +2,11 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { SearchCode, Plus } from "lucide-react";
 import { Link, useOutletContext } from "react-router-dom";
-import { fetchOffers } from "../shared/fetchData";
+import { fetchOffers } from "../shared/api/fetchData";
 import { useQuery } from "@tanstack/react-query";
-import { motion, useReducedMotion } from "motion/react";
-import MapPreview from "../shared/MapPreview";
-import StoreDistance from "../shared/StoreDistance";
-import OfferCountdown from "../shared/OfferCountdown";
-import OfferSkeleton from "../shared/OfferSkeleton";
-import OfferSavings from "../shared/OfferSavings";
-import ProductIcon from "../shared/ProductIcon";
+import MapPreview from "./homeParts/MapPreview";
+import OfferSkeleton from "../shared/ui/OfferSkeleton";
+import OfferCard from "../shared/offerCard/OfferCard";
 
 function getGreeting(hour: number) {
   if (hour >= 5 && hour < 12) {
@@ -36,7 +32,6 @@ export default function HomeContent() {
   const greeting = getGreeting(new Date().getHours());
 
   const firstName = userName?.trim().split(/\s+/)[0] || "";
-  const reduceMotion = useReducedMotion();
   const {
     data: offers = [],
     isPending,
@@ -124,87 +119,16 @@ export default function HomeContent() {
           </Link>
         </div>
 
-        <div className="mt-3 flex min-w-0 flex-col gap-3" id="offers">
-          {isPending && (
-            <OfferSkeleton count={3} compact />
+        <div className="mt-3 min-w-0" id="offers">
+          {isPending && <OfferSkeleton count={3} compact />}
+
+          {!isPending && !error?.message && latestOffer.length > 0 && (
+            <ul className="flex min-w-0 flex-col gap-3">
+              {latestOffer.map((offer) => (
+                <OfferCard key={offer.id} offer={offer} compact />
+              ))}
+            </ul>
           )}
-
-          {!isPending &&
-            !error?.message &&
-            latestOffer.map((offer, index) => (
-              <motion.article
-                key={offer.id}
-                initial={reduceMotion ? false : { opacity: 0 }}
-                whileInView={{ opacity: 1 }}
-                viewport={{ once: true, amount: 0.1 }}
-                transition={{
-                  duration: reduceMotion ? 0 : 0.35,
-                  delay: reduceMotion ? 0 : index * 0.1,
-                  ease: "easeOut",
-                }}
-                className="grid min-w-0 grid-cols-[max-content_minmax(0,1fr)_minmax(0,auto)] items-center gap-2 rounded-2xl border border-[#edf0eb] bg-white p-2.5 shadow-sm sm:grid-cols-[max-content_minmax(0,1fr)_minmax(0,auto)] sm:gap-3 sm:p-4"
-              >
-                <div className="relative grid h-12 w-12 place-items-center rounded-xl bg-[#f7eee6] text-2xl sm:h-16 sm:w-16 sm:text-3xl">
-                  <ProductIcon
-                    productName={offer.product_name}
-                    categoryName={offer.category_name}
-                    photoUrl={offer.product_photo}
-                  />
-
-                  {offer.discount_percent &&
-                    Number(offer.discount_percent) > 0 && (
-                      <span className="absolute left-0.75 top-0.75 rounded-[5px] bg-[#17865a] px-1 py-0.75 text-[8px] font-extrabold text-white">
-                        −{offer.discount_percent}%
-                      </span>
-                    )}
-                </div>
-
-                <div className="min-w-0">
-                  <div className="line-clamp-2 wrap-break-word text-sm font-bold leading-tight sm:text-base">
-                    {offer.title || offer.product_name}
-                  </div>
-
-                  {offer.store_name && (
-                    <div className="mt-1 wrap-break-words text-[10px] text-[#7a857e] sm:text-xs">
-                      {offer.store_name}
-                      {offer.store_address ? ` · ${offer.store_address}` : ""}
-                      {offer.store_city ? ` · ${offer.store_city}` : ""}
-                    </div>
-                  )}
-
-                  <div>
-                    <StoreDistance offer={offer} />
-                  </div>
-
-                  {offer.created_at && (
-                    <div className="mt-1.25 inline-flex items-center gap-1 text-[9px] font-semibold text-[#42815b] min-[900px]:text-[10px]">
-                      <i className="h-1.25 w-1.25 rounded-full bg-[#57b36d]" />
-                      Recently added
-                    </div>
-                  )}
-                </div>
-
-                <div className="min-w-0 wrap-break-words text-right">
-                  <strong className="text-[15px] tracking-[-.4px] min-[900px]:text-[17px]">
-                    €{offer.discounted_price}
-                  </strong>
-
-                  {offer.original_price && (
-                    <del className="mt-0.5 block text-[10px] text-[#a6aea8] min-[900px]:text-[11px]">
-                      €{offer.original_price}
-                    </del>
-                  )}
-
-                  <OfferSavings offer={offer} compact />
-
-                  {offer.expires_at && (
-                    <div className="mt-1 flex justify-end">
-                      <OfferCountdown expiresAt={offer.expires_at} />
-                    </div>
-                  )}
-                </div>
-              </motion.article>
-            ))}
 
           {!isPending && !error?.message && latestOffer.length === 0 && (
             <p className="rounded-xl border border-dashed border-[#d9e3d6] bg-white p-8 text-center text-sm text-gray-500">

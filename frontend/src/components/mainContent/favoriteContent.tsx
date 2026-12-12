@@ -1,10 +1,10 @@
 import { useEffect } from "react";
 import { toast } from "sonner";
 import { useQuery } from "@tanstack/react-query";
-import { getRequestHeaders, readResponse } from "../shared/api";
+import { getRequestHeaders, readResponse } from "../shared/api/api";
 import OfferCard from "../shared/offerCard/OfferCard";
 import { type Offer } from "../shared/types";
-import OfferSkeleton from "../shared/OfferSkeleton";
+import OfferSkeleton from "../shared/ui/OfferSkeleton";
 
 type FavoritesResponse = {
   favorites: Offer[];
@@ -53,7 +53,9 @@ export default function FavoriteContent() {
 
   return (
     <div className="mx-auto min-h-full w-full min-w-0 max-w-7xl px-3 py-4 sm:px-6 sm:py-6 lg:px-10">
-      <h2 className="text-lg font-semibold text-[#26332a] sm:text-xl lg:text-2xl">Your favorites</h2>
+      <h2 className="text-lg font-semibold text-[#26332a] sm:text-xl lg:text-2xl">
+        Your favorites
+      </h2>
       <p className="mb-4 mt-1 text-sm text-[#7a857e] sm:mb-5 sm:text-base">
         Your saved deals are on their way
       </p>

@@ -1,4 +1,4 @@
-import ProductPhoto from "./ProductPhoto";
+import ProductPhoto from "../../ui/ProductPhoto";
 
 type ProductIconProps = {
   productName: string;

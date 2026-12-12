@@ -19,17 +19,15 @@ import {
   useNavigate,
 } from "react-router-dom";
 
-import {
-  AnimatePresence,
-  motion,
-  useReducedMotion,
-} from "motion/react";
-import { LocationProvider } from "../components/shared/StoreDistance";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { LocationProvider } from "../components/shared/hooks/StoreDistance";
 import { useState, useRef, useEffect } from "react";
 import PageTransition from "../components/animations/PageTransition";
 
-const panelElement = "flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-medium text-gray-600 transition-colors hover:bg-green-50 hover:text-green-700 sm:text-sm";
-const chosen = "flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl bg-green-50 px-1 py-2 text-[10px] font-semibold text-green-700 transition-colors sm:text-sm";
+const panelElement =
+  "flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-medium text-gray-600 transition-colors hover:bg-green-50 hover:text-green-700 sm:text-sm";
+const chosen =
+  "flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl bg-green-50 px-1 py-2 text-[10px] font-semibold text-green-700 transition-colors sm:text-sm";
 
 type MapView = {
   center: [number, number];
@@ -84,7 +82,9 @@ export default function MainPage() {
           {/* Clickable DealMap logo */}
           <Link
             to="/main/home"
-            onClick={() => contentRef.current?.scrollTo({ top: 0, behavior: "smooth" })}
+            onClick={() =>
+              contentRef.current?.scrollTo({ top: 0, behavior: "smooth" })
+            }
             aria-label="Go to Home"
             className="flex min-w-0 items-center gap-2 cursor-pointer transition-opacity hover:opacity-80 active:opacity-60"
           >
@@ -98,7 +98,9 @@ export default function MainPage() {
               <h1 className="text-lg font-bold leading-tight sm:text-xl">
                 Deal<span className="text-green-700">Map</span>
               </h1>
-              <p className="truncate text-xs font-medium text-gray-600 sm:text-sm">Klaipėda</p>
+              <p className="truncate text-xs font-medium text-gray-600 sm:text-sm">
+                Klaipėda
+              </p>
             </div>
           </Link>
         </div>
@@ -112,7 +114,7 @@ export default function MainPage() {
 
             <span
               title={userName}
-              className="max-w-[100px] truncate text-xs font-semibold text-[#26332a] sm:max-w-[180px] sm:text-sm lg:max-w-[240px]"
+              className="max-w-25 truncate text-xs font-semibold text-[#26332a] sm:max-w-45 sm:text-sm lg:max-w-60"
             >
               {userName}
             </span>
@@ -138,13 +140,11 @@ export default function MainPage() {
         onScroll={(event) => {
           setShowBackToTop(event.currentTarget.scrollTop > 400);
         }}
-        className="h-0 min-h-0 w-full min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain [scrollbar-gutter:stable]"
+        className="h-0 min-h-0 w-full min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain scrollbar-gutter-stable"
       >
         <LocationProvider>
           <AnimatePresence mode="wait" initial={false}>
-            <PageTransition key={pathname}>
-              {outlet}
-            </PageTransition>
+            <PageTransition key={pathname}>{outlet}</PageTransition>
           </AnimatePresence>
         </LocationProvider>
       </div>
@@ -235,7 +235,7 @@ export default function MainPage() {
             exit={{ opacity: 0 }}
             transition={{ duration: reduceMotion ? 0 : 0.2 }}
             onClick={() => setShowLogoutConfirm(false)}
-            className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-9999 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
           >
             <motion.div
               role="dialog"
@@ -264,8 +264,7 @@ export default function MainPage() {
                 id="logout-description"
                 className="mt-2 text-sm leading-relaxed text-gray-500"
               >
-                Are you sure you want to log out of your
-                DealMap account?
+                Are you sure you want to log out of your DealMap account?
               </p>
 
               <div className="mt-6 grid grid-cols-2 gap-3">
