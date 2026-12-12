@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { Camera } from "lucide-react";
-import { getRequestHeaders, readResponse } from "../../../shared/api";
+import { getRequestHeaders, readResponse } from "../../../shared/api/api";
 import { fieldClassName, labelClassName } from "../formStyles";
 import BarcodeScanner from "./BarcodeScanner";
 
@@ -78,7 +78,6 @@ export default function ProductBarcodeField({
       } else {
         toast.success("Product found successfully.");
       }
-
     } catch (searchError: unknown) {
       toast.error(
         searchError instanceof Error

@@ -7,10 +7,8 @@ export default function NotFoundPage() {
 
   return (
     <div className="relative flex min-h-dvh w-full flex-col overflow-hidden bg-[#e9eee8] text-gray-900">
-
       {/* Main content */}
       <section className="relative z-10 flex flex-1 flex-col items-center justify-center px-5 py-4 text-center">
-
         {/* Error label */}
         <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-green-200 bg-green-100 px-3 py-1.5 text-xs font-semibold tracking-widest text-green-700">
           <span className="h-2 w-2 rounded-full bg-green-600" />
@@ -18,7 +16,7 @@ export default function NotFoundPage() {
         </div>
 
         {/* Map illustration */}
-        <div className="relative mb-4 flex aspect-[16/10] w-full max-w-[440px] items-center justify-center overflow-hidden rounded-2xl border border-green-200 bg-white shadow-xl lg:max-w-[min(440px,48dvh)]">
+        <div className="relative mb-4 flex aspect-16/10 w-full max-w-110 items-center justify-center overflow-hidden rounded-2xl border border-green-200 bg-white shadow-xl lg:max-w-[min(440px,48dvh)]">
           <svg
             viewBox="0 0 560 350"
             preserveAspectRatio="xMidYMid slice"
@@ -26,12 +24,7 @@ export default function NotFoundPage() {
             aria-hidden="true"
           >
             {/* Main roads */}
-            <g
-              fill="none"
-              stroke="#86efac"
-              strokeWidth="9"
-              opacity="0.45"
-            >
+            <g fill="none" stroke="#86efac" strokeWidth="9" opacity="0.45">
               <path d="M-20 50 L580 220" />
               <path d="M-20 250 L580 60" />
               <path d="M90 -20 L180 370" />
@@ -41,12 +34,7 @@ export default function NotFoundPage() {
             </g>
 
             {/* Secondary roads */}
-            <g
-              fill="none"
-              stroke="#86efac"
-              strokeWidth="3"
-              opacity="0.35"
-            >
+            <g fill="none" stroke="#86efac" strokeWidth="3" opacity="0.35">
               <path d="M0 130 L560 170" />
               <path d="M210 0 L260 350" />
               <path d="M0 200 L560 310" />
@@ -62,10 +50,7 @@ export default function NotFoundPage() {
 
         {/* Heading */}
         <h1 className="max-w-3xl text-2xl font-bold tracking-tight sm:text-3xl lg:text-4xl">
-          Oops! You're{" "}
-          <span className="text-green-700">
-            off the map.
-          </span>
+          Oops! You're <span className="text-green-700">off the map.</span>
         </h1>
 
         {/* Description */}
@@ -76,7 +61,7 @@ export default function NotFoundPage() {
         {/* Back to Home */}
         <Link
           to={homePath}
-          className="mt-4 inline-flex min-h-12 w-full max-w-[280px] items-center justify-center gap-3 rounded-xl bg-green-700 px-6 py-3.5 font-semibold text-white shadow-md transition-colors hover:bg-green-800 sm:w-auto"
+          className="mt-4 inline-flex min-h-12 w-full max-w-70 items-center justify-center gap-3 rounded-xl bg-green-700 px-6 py-3.5 font-semibold text-white shadow-md transition-colors hover:bg-green-800 sm:w-auto"
         >
           <ArrowLeft size={20} />
           Back to Home
@@ -89,7 +74,6 @@ export default function NotFoundPage() {
           DealMap — Spend less. Find more.
         </p>
       </footer>
-
     </div>
   );
 }

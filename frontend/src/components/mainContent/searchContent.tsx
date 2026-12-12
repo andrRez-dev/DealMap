@@ -2,19 +2,19 @@ import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
-import { fetchOffers, fetchStores } from "../shared/fetchData";
-import { FindOfferByName } from "./search/findOfferByName";
-import StoreSelect from "./search/selectors/storeSelect";
-import CategorySelect from "./search/selectors/categorySelect";
-import OfferSkeleton from "../shared/OfferSkeleton";
+import { fetchOffers, fetchStores } from "../shared/api/fetchData";
+import { FindOfferByName } from "./searchParts/findOfferByName";
+import StoreSelect from "./searchParts/selectors/storeSelect";
+import CategorySelect from "./searchParts/selectors/categorySelect";
+import OfferSkeleton from "../shared/ui/OfferSkeleton";
 import SortSelect, {
   type SortOption,
-} from "./search/selectors/sortSelect";
+} from "./searchParts/selectors/sortSelect";
 
 import {
   useUserLocation,
   getOfferDistance,
-} from "../shared/StoreDistance";
+} from "../shared/hooks/StoreDistance";
 
 export default function SearchContent() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -35,13 +35,10 @@ export default function SearchContent() {
     enabled: userPosition !== null,
   });
 
-  const canSortByDistance =
-    userPosition !== null && stores.length > 0;
+  const canSortByDistance = userPosition !== null && stores.length > 0;
 
   const effectiveSortBy =
-    sortBy === "nearest" && !canSortByDistance
-      ? "newest"
-      : sortBy;
+    sortBy === "nearest" && !canSortByDistance ? "newest" : sortBy;
 
   const {
     data: offers = [],
@@ -101,24 +98,19 @@ export default function SearchContent() {
 
       case "price-low":
         return result.sort(
-          (a, b) =>
-            Number(a.discounted_price) -
-            Number(b.discounted_price),
+          (a, b) => Number(a.discounted_price) - Number(b.discounted_price),
         );
 
       case "price-high":
         return result.sort(
-          (a, b) =>
-            Number(b.discounted_price) -
-            Number(a.discounted_price),
+          (a, b) => Number(b.discounted_price) - Number(a.discounted_price),
         );
 
       case "newest":
       default:
         return result.sort(
           (a, b) =>
-            new Date(b.created_at).getTime() -
-            new Date(a.created_at).getTime(),
+            new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
         );
     }
   }, [offers, effectiveSortBy, stores, userPosition]);

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { getRequestHeaders, readResponse } from "../../shared/api";
+import { getRequestHeaders, readResponse } from "../../shared/api/api";
 import { type Product } from "./types";
 
 type ProductsResponse = {

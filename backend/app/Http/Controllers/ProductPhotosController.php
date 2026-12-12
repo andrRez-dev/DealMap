@@ -10,8 +10,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\PersonalAccessToken;
 
-use function PHPUnit\Framework\isEmpty;
-
 class ProductPhotosController extends Controller
 {
     public function uploadPhoto(Request $request, ClientTokenResolver $tokenResolver) : JsonResponse{
@@ -30,11 +28,12 @@ class ProductPhotosController extends Controller
         $token = PersonalAccessToken::findToken($plainTextToken);
         
 
-        $existedPhotos = ProductPhotos::where('product_id', $validated['product_id']);
+        $hasExistingPhoto = ProductPhotos::where('product_id', $validated['product_id'])
+            ->exists();
 
         $product = Product::findOrFail($validated['product_id']);
 
-        if(!$token || $token->expires_at?->isPast() || !$token->can('file:upload') || $token->tokenable != $user || !isEmpty($existedPhotos)){
+        if(!$token || $token->expires_at?->isPast() || !$token->can('file:upload') || $token->tokenable != $user || $hasExistingPhoto){
             return response()->json([
                 'status' => 'Failed to attach'
             ], 400);

@@ -12,10 +12,10 @@ import {
 import { Link } from "react-router-dom";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MapPin, ArrowUpRight } from "lucide-react";
-import { fetchStores } from "./fetchData";
-import type { Offer } from "./types";
+import { fetchStores } from "../../shared/api/fetchData";
+import type { Offer } from "../../shared/types";
 import "leaflet/dist/leaflet.css";
-import LocateMe from "./LocateMe";
+import LocateMe from "../../shared/hooks/LocateMe";
 
 type MapPreviewProps = {
   offers: Offer[];
@@ -29,12 +29,7 @@ type UserPosition = {
 const storeIcon = divIcon({
   className: "",
   html: renderToStaticMarkup(
-    <MapPin
-      size={26}
-      color="#15803d"
-      fill="#ffffff"
-      strokeWidth={2.5}
-    />,
+    <MapPin size={26} color="#15803d" fill="#ffffff" strokeWidth={2.5} />,
   ),
   iconSize: [26, 26],
   iconAnchor: [13, 26],
@@ -44,8 +39,7 @@ const storeIcon = divIcon({
 export default function MapPreview({ offers }: MapPreviewProps) {
   const cartoApiKey = import.meta.env.VITE_CARTO_API_KEY;
 
-  const [userPosition, setUserPosition] =
-    useState<UserPosition | null>(null);
+  const [userPosition, setUserPosition] = useState<UserPosition | null>(null);
 
   const [locationError, setLocationError] = useState("");
 
@@ -130,9 +124,7 @@ export default function MapPreview({ offers }: MapPreviewProps) {
 
     const bestDiscount = Math.max(
       0,
-      ...storeOffers.map(
-        (offer) => Number(offer.discount_percent) || 0,
-      ),
+      ...storeOffers.map((offer) => Number(offer.discount_percent) || 0),
     );
 
     return [
@@ -149,7 +141,7 @@ export default function MapPreview({ offers }: MapPreviewProps) {
   });
 
   return (
-    <div className="relative isolate mt-3 h-[250px] w-full min-w-0 overflow-hidden rounded-[19px] border border-[#dce7d8] bg-[#e3eddf] shadow-lg sm:h-[300px] lg:h-[380px]">
+    <div className="relative isolate mt-3 h-62.5 w-full min-w-0 overflow-hidden rounded-[19px] border border-[#dce7d8] bg-[#e3eddf] shadow-lg sm:h-75 lg:h-95">
       <MapContainer
         center={[55.7033, 21.1443]}
         zoom={12}
@@ -176,8 +168,8 @@ export default function MapPreview({ offers }: MapPreviewProps) {
             icon={
               marker.discount > 0
                 ? divIcon({
-                  className: "",
-                  html: `
+                    className: "",
+                    html: `
                       <div style="
                         background: #15803d;
                         color: white;
@@ -194,18 +186,16 @@ export default function MapPreview({ offers }: MapPreviewProps) {
                         −${marker.discount}%
                       </div>
                     `,
-                  iconSize: [48, 28],
-                  iconAnchor: [24, 28],
-                  popupAnchor: [0, -28],
-                })
+                    iconSize: [48, 28],
+                    iconAnchor: [24, 28],
+                    popupAnchor: [0, -28],
+                  })
                 : storeIcon
             }
             zIndexOffset={marker.discount > 0 ? 100 : 0}
           >
             <Popup minWidth={160} maxWidth={220}>
-              <strong className="text-sm text-gray-900">
-                {marker.name}
-              </strong>
+              <strong className="text-sm text-gray-900">{marker.name}</strong>
 
               {marker.address && (
                 <div className="mt-1 text-xs text-gray-500">
@@ -247,10 +237,7 @@ export default function MapPreview({ offers }: MapPreviewProps) {
         {/* User location */}
         {userPosition && (
           <CircleMarker
-            center={[
-              userPosition.latitude,
-              userPosition.longitude,
-            ]}
+            center={[userPosition.latitude, userPosition.longitude]}
             radius={8}
             pane="markerPane"
             pathOptions={{
@@ -267,7 +254,7 @@ export default function MapPreview({ offers }: MapPreviewProps) {
       </MapContainer>
 
       {/* Map label */}
-      <div className="pointer-events-none absolute right-3 top-3 z-[1000] flex items-center gap-1.5 rounded-lg bg-white px-3 py-2 text-xs font-bold text-green-700 shadow-md">
+      <div className="pointer-events-none absolute right-3 top-3 z-1000 flex items-center gap-1.5 rounded-lg bg-white px-3 py-2 text-xs font-bold text-green-700 shadow-md">
         <MapPin size={14} />
         Deals map
       </div>
@@ -276,7 +263,7 @@ export default function MapPreview({ offers }: MapPreviewProps) {
       {isPending && (
         <div
           role="status"
-          className="absolute left-3 top-24 z-[1000] rounded-lg bg-white px-3 py-2 text-xs text-gray-600 shadow-md"
+          className="absolute left-3 top-24 z-1000 rounded-lg bg-white px-3 py-2 text-xs text-gray-600 shadow-md"
         >
           Loading stores...
         </div>
@@ -285,7 +272,7 @@ export default function MapPreview({ offers }: MapPreviewProps) {
       {/* Open full map */}
       <Link
         to="/main/map"
-        className="absolute bottom-7 right-3 z-[1000] flex items-center gap-2 rounded-lg bg-green-700 px-3 py-2 text-xs font-semibold text-white shadow-md transition-colors hover:bg-green-800 sm:text-sm"
+        className="absolute bottom-7 right-3 z-1000 flex items-center gap-2 rounded-lg bg-green-700 px-3 py-2 text-xs font-semibold text-white shadow-md transition-colors hover:bg-green-800 sm:text-sm"
       >
         Open map
         <ArrowUpRight size={16} />

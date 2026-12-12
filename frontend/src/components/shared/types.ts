@@ -21,6 +21,7 @@ export type Offer = {
   created_at: string;
   category_name?: string | null;
   product_name: string;
+  product_photo?: string | null;
   product_unit: string;
   store_name: string;
   store_brand: string | null;

@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import type { ProductDraft, Product } from "../types";
 import { type Category } from "../../../shared/types";
 import type useProductSearch from "../useProductSearch";
@@ -11,7 +12,9 @@ type Props = {
   isNewProduct: boolean;
   onModeChange: (isNewProduct: boolean) => void;
   productDraft: ProductDraft;
+  productPhoto: File | null;
   onProductDraftChange: (changes: Partial<ProductDraft>) => void;
+  onProductPhotoChange: (photo: File | null) => void;
   productSearch: ReturnType<typeof useProductSearch>;
   onSelectProduct: (product: Product) => void;
   onBarcodeProductFound: (result: BarcodeSearchResult, barcode: string) => void;
@@ -23,12 +26,22 @@ export default function ProductFields({
   isNewProduct,
   onModeChange,
   productDraft,
+  productPhoto,
   onProductDraftChange,
+  onProductPhotoChange,
   productSearch,
   onSelectProduct,
   onBarcodeProductFound,
   onBarcodeSearchStateChange,
 }: Props) {
+  const photoInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!productPhoto && photoInputRef.current) {
+      photoInputRef.current.value = "";
+    }
+  }, [productPhoto]);
+
   return (
     <>
       <div>
@@ -105,6 +118,33 @@ export default function ProductFields({
             onProductFound={onBarcodeProductFound}
             onSearchingChange={onBarcodeSearchStateChange}
           />
+          <div className={labelClassName}>
+            <label htmlFor="product-photo">Product photo</label>
+            <input
+              ref={photoInputRef}
+              id="product-photo"
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(event) =>
+                onProductPhotoChange(event.target.files?.[0] ?? null)
+              }
+            />
+            <label
+              htmlFor="product-photo"
+              className={`${fieldClassName} flex cursor-pointer items-center justify-start text-center`}
+            >
+              Choose File
+            </label>
+            <span className="mt-1 block text-xs font-normal text-gray-500">
+              Images only, up to 5 MB.
+            </span>
+            {productPhoto && (
+              <span className="mt-1 block text-xs font-normal text-gray-700">
+                Selected: {productPhoto.name}
+              </span>
+            )}
+          </div>
         </div>
       ) : (
         <div>

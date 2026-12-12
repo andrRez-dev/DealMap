@@ -1,4 +1,4 @@
-import { fetchCategories } from "../../../shared/fetchData";
+import { fetchCategories } from "../../../shared/api/fetchData";
 import { ChevronDown, Tags } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 
