@@ -30,6 +30,7 @@ export default function OfferCard({ offer }: Props) {
             <ProductIcon
               productName={offer.product_name}
               categoryName={offer.category_name}
+              photoUrl={offer.product_photo}
             />
           </div>
           <div className="min-w-0">
@@ -49,7 +50,9 @@ export default function OfferCard({ offer }: Props) {
             </p>
           </div>
         </div>
-        <ManageFavorites offerId={offer.id} />
+        <div className="flex shrink-0 items-center gap-2">
+          <ManageFavorites offerId={offer.id} />
+        </div>
       </div>
 
       <div className="flex min-w-0 flex-wrap items-end justify-between gap-x-3 gap-y-2 sm:gap-x-4 sm:gap-y-3">

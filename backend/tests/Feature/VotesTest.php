@@ -7,9 +7,11 @@ use App\Models\ApiClient;
 use App\Models\Offer;
 use App\Models\Product;
 use App\Models\Store;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use RuntimeException;
 use Tests\TestCase;
@@ -85,6 +87,16 @@ class VotesTest extends TestCase
             $table->timestamps();
         });
 
+        Schema::create('product_photos', function (Blueprint $table): void {
+            $table->uuid('id')->primary();
+            $table->uuid('product_id');
+            $table->string('disk')->default('disk');
+            $table->string('path', 500);
+            $table->string('original_name')->nullable();
+            $table->bigInteger('size')->nullable();
+            $table->timestamps();
+        });
+
         Schema::create('stores', function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->string('name');
@@ -112,6 +124,7 @@ class VotesTest extends TestCase
             Schema::dropIfExists('votes');
             Schema::dropIfExists('personal_access_tokens');
             Schema::dropIfExists('offers');
+            Schema::dropIfExists('product_photos');
             Schema::dropIfExists('products');
             Schema::dropIfExists('stores');
             Schema::dropIfExists('categories');
@@ -148,6 +161,51 @@ class VotesTest extends TestCase
             'user_id' => $user->id,
             'vote' => 'works',
         ]);
+    }
+
+    public function test_a_user_can_upload_one_photo_for_a_new_product_after_creating_an_offer(): void
+    {
+        Storage::fake('public');
+        $offerId = $this->createOffer();
+        $offer = Offer::findOrFail($offerId);
+        $user = $this->createUser();
+        $uploadToken = $user->createToken(
+            'temporary-file-upload',
+            ['file:upload'],
+            now()->addMinutes(5)
+        )->plainTextToken;
+        $request = [
+            'product_id' => $offer->product_id,
+            'offer_id' => $offer->id,
+            'upload_product_photo_token' => $uploadToken,
+            'image' => UploadedFile::fake()->image('product.jpg'),
+        ];
+
+        $response = $this->actingAs($this->createFrontendClient(), 'sanctum')
+            ->withHeader('X-Client-Token', $user->createToken('test-user')->plainTextToken)
+            ->post('/api/offers/uploadPhoto', $request);
+
+        $response->assertOk()
+            ->assertJsonPath('status', 'File is attached');
+        $photoPath = $response->json('path');
+        $this->assertIsString($photoPath);
+        $this->assertStringStartsWith(
+            "products/{$offer->product_id}/",
+            $photoPath
+        );
+        $this->assertDatabaseHas('product_photos', [
+            'product_id' => $offer->product_id,
+            'path' => $photoPath,
+        ]);
+        Storage::disk('public')->assertExists($photoPath);
+
+        $this->actingAs($this->createFrontendClient(), 'sanctum')
+            ->withHeader('X-Client-Token', $user->createToken('test-user')->plainTextToken)
+            ->post('/api/offers/uploadPhoto', [
+                ...$request,
+                'image' => UploadedFile::fake()->image('second.jpg'),
+            ])
+            ->assertStatus(400);
     }
 
     public function test_three_expired_votes_deactivate_an_offer(): void

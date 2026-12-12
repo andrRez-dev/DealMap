@@ -160,6 +160,7 @@ export default function StoreSearchField({
                                 <button
                                     key={store.id}
                                     type="button"
+                                    onMouseDown={(event) => event.preventDefault()}
                                     onClick={() => selectStore(store)}
                                     className={`flex w-full min-w-0 items-center gap-3 rounded-lg px-3 py-3 text-left transition-colors ${store.id === storeId
                                             ? "bg-green-50"

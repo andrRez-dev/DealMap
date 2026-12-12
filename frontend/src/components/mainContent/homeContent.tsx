@@ -142,12 +142,13 @@ export default function HomeContent() {
                   delay: reduceMotion ? 0 : index * 0.1,
                   ease: "easeOut",
                 }}
-                className="grid min-w-0 grid-cols-[48px_minmax(0,1fr)_minmax(0,auto)] items-center gap-2 rounded-2xl border border-[#edf0eb] bg-white p-2.5 shadow-sm sm:grid-cols-[64px_minmax(0,1fr)_minmax(0,auto)] sm:gap-3 sm:p-4"
+                className="grid min-w-0 grid-cols-[max-content_minmax(0,1fr)_minmax(0,auto)] items-center gap-2 rounded-2xl border border-[#edf0eb] bg-white p-2.5 shadow-sm sm:grid-cols-[max-content_minmax(0,1fr)_minmax(0,auto)] sm:gap-3 sm:p-4"
               >
                 <div className="relative grid h-12 w-12 place-items-center rounded-xl bg-[#f7eee6] text-2xl sm:h-16 sm:w-16 sm:text-3xl">
                   <ProductIcon
                     productName={offer.product_name}
                     categoryName={offer.category_name}
+                    photoUrl={offer.product_photo}
                   />
 
                   {offer.discount_percent &&

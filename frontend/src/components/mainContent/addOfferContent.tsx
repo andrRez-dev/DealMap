@@ -12,6 +12,16 @@ import type { ProductDraft, Product } from "./addOffer/types";
 
 type CreateOfferResponse = {
   message?: string;
+  offer: {
+    id: string;
+    product_id: string;
+    upload_product_photo_token: string | null;
+  };
+};
+
+type CreateOfferResult = {
+  response: CreateOfferResponse;
+  photoUploadError: string | null;
 };
 
 type CreateOfferInput = {
@@ -114,6 +124,7 @@ export default function AddOfferContent() {
     : "";
   const [productDraft, setProductDraft] =
     useState<ProductDraft>(emptyProductDraft);
+  const [productPhoto, setProductPhoto] = useState<File | null>(null);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [originalPrice, setOriginalPrice] = useState("");
@@ -122,8 +133,8 @@ export default function AddOfferContent() {
 
   const createOfferMutation = useMutation({
     mutationFn: async (
-      body: CreateOfferInput,
-    ): Promise<CreateOfferResponse> => {
+      input: { body: CreateOfferInput; productPhoto: File | null },
+    ): Promise<CreateOfferResult> => {
       const api = import.meta.env.VITE_API_URL;
 
       if (!api) {
@@ -133,20 +144,70 @@ export default function AddOfferContent() {
       const response = await fetch(`${api}/api/offers/create`, {
         method: "POST",
         headers: getRequestHeaders(),
-        body: JSON.stringify(body),
+        body: JSON.stringify(input.body),
       });
 
-      return readResponse<CreateOfferResponse>(
+      const createdOffer = await readResponse<CreateOfferResponse>(
         response,
         "Unable to create offer",
       );
+
+      if (!input.productPhoto) {
+        return { response: createdOffer, photoUploadError: null };
+      }
+
+      const uploadToken = createdOffer.offer.upload_product_photo_token;
+      if (!uploadToken) {
+        return {
+          response: createdOffer,
+          photoUploadError: "The server did not return a photo upload token.",
+        };
+      }
+
+      const formData = new FormData();
+      formData.append("product_id", createdOffer.offer.product_id);
+      formData.append("offer_id", createdOffer.offer.id);
+      formData.append("upload_product_photo_token", uploadToken);
+      formData.append("image", input.productPhoto);
+
+      try {
+        const headers = new Headers(getRequestHeaders());
+        headers.delete("Content-Type");
+        const photoResponse = await fetch(`${api}/api/offers/uploadPhoto`, {
+          method: "POST",
+          headers,
+          body: formData,
+        });
+        await readResponse<{ status: string }>(
+          photoResponse,
+          "Unable to upload product photo",
+        );
+        return { response: createdOffer, photoUploadError: null };
+      } catch (uploadError) {
+        return {
+          response: createdOffer,
+          photoUploadError:
+            uploadError instanceof Error
+              ? uploadError.message
+              : "Unable to upload product photo.",
+        };
+      }
     },
-    onSuccess: async (data) => {
+    onSuccess: async (result) => {
       await queryClient.invalidateQueries({ queryKey: ["offers"] });
 
-      toast.success(data.message || "Offer added successfully.");
+      if (result.photoUploadError) {
+        toast.error(
+          `Offer created, but the product photo could not be uploaded: ${result.photoUploadError}`,
+        );
+      } else {
+        toast.success(
+          result.response.message || "Offer added successfully.",
+        );
+      }
       setStoreId("");
       productSearch.reset();
+      setProductPhoto(null);
       setProductDraft((draft) => ({
         ...emptyProductDraft(),
         category_id: draft.category_id,
@@ -193,6 +254,7 @@ export default function AddOfferContent() {
         unit: "",
       });
       setIsNewProduct(false);
+      setProductPhoto(null);
       setTitle(name);
       return;
     }
@@ -212,6 +274,7 @@ export default function AddOfferContent() {
     }
 
     setIsNewProduct(newProduct);
+    setProductPhoto(null);
     productSearch.reset();
     setProductDraft((draft) => ({
       ...emptyProductDraft(),
@@ -263,6 +326,11 @@ export default function AddOfferContent() {
       return;
     }
 
+    if (isNewProduct && productPhoto && productPhoto.size > 5 * 1024 * 1024) {
+      toast.error("Product photos must be 5 MB or smaller.");
+      return;
+    }
+
     const discountPercent = Math.max(
       1,
       Math.round(((original - discounted) / original) * 100),
@@ -294,7 +362,10 @@ export default function AddOfferContent() {
       discount_percent: discountPercent,
     };
 
-    createOfferMutation.mutate(body);
+    createOfferMutation.mutate({
+      body,
+      productPhoto: isNewProduct ? productPhoto : null,
+    });
   }
 
   return (
@@ -321,12 +392,14 @@ export default function AddOfferContent() {
                 onModeChange={changeProductMode}
                 productSearch={productSearch}
                 productDraft={productDraft}
+                productPhoto={productPhoto}
                 onProductDraftChange={(changes) => {
                   setProductDraft((draft) => ({ ...draft, ...changes }));
                   if (changes.name !== undefined) {
                     setTitle(changes.name);
                   }
                 }}
+                onProductPhotoChange={setProductPhoto}
                 onSelectProduct={chooseProduct}
                 onBarcodeProductFound={handleBarcodeProductFound}
                 onBarcodeSearchStateChange={setIsBarcodeSearching}
