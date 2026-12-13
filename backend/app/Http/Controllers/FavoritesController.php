@@ -58,6 +58,7 @@ class FavoritesController extends Controller
                     'product_name' => $offer->product->name,
                     'category_name' => $offer->product->category?->name,
                     'product_unit' => $offer->product->unit,
+                    'store_id' => $offer->store_id,
                     'store_name' => $offer->store->name,
                     'store_brand' => $offer->store->brand,
                     'store_address' => $offer->store->address,

@@ -316,6 +316,7 @@ class VotesTest extends TestCase
             ->assertJsonPath('0.id', $offerId)
             ->assertJsonPath('0.product_name', 'Test product')
             ->assertJsonPath('0.product_unit', 'kg')
+            ->assertJsonPath('0.store_id', Offer::findOrFail($offerId)->store_id)
             ->assertJsonPath('0.store_name', 'Test store')
             ->assertJsonPath('0.store_city', 'Klaipėda')
             ->assertJsonPath('0.works_votes', 1)

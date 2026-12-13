@@ -1,5 +1,6 @@
 import { MapPin } from "lucide-react";
 import { type Offer } from "../types";
+import { Link } from "react-router-dom";
 import ManageVotes from "./cardParts/manageVotes";
 import ManageFavorites from "./cardParts/manageFavorites";
 import { motion, useReducedMotion } from "motion/react";
@@ -15,6 +16,7 @@ type Props = {
 
 export default function OfferCard({ offer, compact = false }: Props) {
   const reduceMotion = useReducedMotion();
+  const storeMapUrl = `/main/map?store=${encodeURIComponent(offer.store_id)}`;
   const cardClassName = compact
     ? "grid min-w-0 grid-cols-[max-content_minmax(0,1fr)_minmax(0,auto)] items-center gap-2 rounded-2xl border border-[#edf0eb] bg-white p-2.5 shadow-sm sm:gap-3 sm:p-4"
     : "flex min-h-32 w-full min-w-0 flex-col justify-between gap-3 rounded-xl border border-[#e5ebe2] bg-white p-3 shadow-[0_4px_16px_#263c2a0a] transition-shadow hover:shadow-[0_8px_24px_#263c2a12] sm:gap-5 sm:rounded-2xl sm:p-5";
@@ -50,17 +52,20 @@ export default function OfferCard({ offer, compact = false }: Props) {
               {offer.title || offer.product_name}
             </div>
             {offer.store_name && (
-              <div className="mt-1 wrap-break-words text-[10px] text-[#7a857e] sm:text-xs">
+              <Link
+                to={storeMapUrl}
+                className="mt-1 block wrap-break-words text-[10px] text-[#7a857e] hover:text-green-700 hover:underline sm:text-xs"
+              >
                 {offer.store_name}
                 {offer.store_address ? ` · ${offer.store_address}` : ""}
                 {offer.store_city ? ` · ${offer.store_city}` : ""}
-              </div>
+              </Link>
             )}
             <StoreDistance offer={offer} />
             {offer.created_at && (
               <time
                 dateTime={offer.created_at}
-                className="mt-1 block text-[9px] text-[#7a857e] min-[900px]:text-[10px]"
+                className="mt-1 block text-[9px] text-[#7a857e] min-[900px]:text-xs"
               >
                 Added{" "}
                 {new Date(offer.created_at).toLocaleDateString("en-GB", {
@@ -109,12 +114,15 @@ export default function OfferCard({ offer, compact = false }: Props) {
                     {offer.product_name}
                   </p>
                 )}
-                <p className="mt-1 wrap-anywhere text-xs text-[#7a857e] sm:text-sm">
+                <Link
+                  to={storeMapUrl}
+                  className="mt-1 block wrap-anywhere text-xs text-[#7a857e] hover:text-green-700 hover:underline sm:text-sm"
+                >
                   {offer.store_name}
                   {offer.store_brand && offer.store_brand !== offer.store_name
                     ? ` · ${offer.store_brand}`
                     : ""}
-                </p>
+                </Link>
               </div>
             </div>
             <div className="flex shrink-0 items-center gap-2">
@@ -147,7 +155,11 @@ export default function OfferCard({ offer, compact = false }: Props) {
           <OfferSavings offer={offer} />
 
           <div className="flex min-w-0 flex-col gap-1 border-t border-[#edf0eb] pt-2 text-xs text-[#7a857e] sm:pt-3">
-            <div className="flex min-w-0 items-start gap-1.5">
+            <Link
+              to={storeMapUrl}
+              aria-label={`Show ${offer.store_name} on the map`}
+              className="flex min-w-0 items-start gap-1.5 hover:text-green-700 hover:underline"
+            >
               <MapPin aria-hidden="true" className="h-4 w-4 shrink-0" />
 
               <span className="min-w-0 wrap-anywhere leading-relaxed">
@@ -155,7 +167,7 @@ export default function OfferCard({ offer, compact = false }: Props) {
                   .filter(Boolean)
                   .join(", ")}
               </span>
-            </div>
+            </Link>
 
             <StoreDistance offer={offer} />
           </div>

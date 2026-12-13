@@ -16,6 +16,7 @@ import { fetchStores } from "../../shared/api/fetchData";
 import type { Offer } from "../../shared/types";
 import "leaflet/dist/leaflet.css";
 import LocateMe from "../../shared/hooks/LocateMe";
+import { useUserLocation } from "../../shared/hooks/StoreDistance";
 
 type MapPreviewProps = {
   offers: Offer[];
@@ -39,7 +40,10 @@ const storeIcon = divIcon({
 export default function MapPreview({ offers }: MapPreviewProps) {
   const cartoApiKey = import.meta.env.VITE_CARTO_API_KEY;
 
-  const [userPosition, setUserPosition] = useState<UserPosition | null>(null);
+  const [mapPreviewUserPosition, setMapPreviewUserPosition] =
+    useState<UserPosition | null>(null);
+  const sharedUserPosition = useUserLocation();
+  const userPosition = sharedUserPosition ?? mapPreviewUserPosition;
 
   const [locationError, setLocationError] = useState("");
 
@@ -75,7 +79,7 @@ export default function MapPreview({ offers }: MapPreviewProps) {
 
     const watchId = navigator.geolocation.watchPosition(
       (position) => {
-        setUserPosition({
+        setMapPreviewUserPosition({
           latitude: position.coords.latitude,
           longitude: position.coords.longitude,
         });
@@ -85,7 +89,7 @@ export default function MapPreview({ offers }: MapPreviewProps) {
       (error) => {
         if (error.code === error.PERMISSION_DENIED) {
           setLocationError("Location access was denied.");
-          setUserPosition(null);
+          setMapPreviewUserPosition(null);
         } else {
           setLocationError("Your location is unavailable.");
         }
@@ -193,6 +197,9 @@ export default function MapPreview({ offers }: MapPreviewProps) {
                 : storeIcon
             }
             zIndexOffset={marker.discount > 0 ? 100 : 0}
+            eventHandlers={{
+              mouseover: (event) => event.target.openPopup(),
+            }}
           >
             <Popup minWidth={160} maxWidth={220}>
               <strong className="text-sm text-gray-900">{marker.name}</strong>
@@ -213,15 +220,13 @@ export default function MapPreview({ offers }: MapPreviewProps) {
                 Available offers: {marker.offersCount}
               </div>
 
-              {marker.offersCount > 0 && (
-                <Link
-                  to={`/main/search?store=${encodeURIComponent(marker.id)}`}
-                  className="mt-3 flex min-h-9 w-full items-center justify-center rounded-lg bg-green-700 px-3 py-2 text-xs font-semibold no-underline transition-colors hover:bg-green-800"
-                  style={{ color: "#fff" }}
-                >
-                  See offers
-                </Link>
-              )}
+              <Link
+                to={`/main/search?store=${encodeURIComponent(marker.id)}`}
+                className="mt-3 flex min-h-9 w-full items-center justify-center rounded-lg bg-green-700 px-3 py-2 text-xs font-semibold no-underline transition-colors hover:bg-green-800"
+                style={{ color: "#fff" }}
+              >
+                See offers
+              </Link>
 
               <Link
                 to={`/main/add?store=${encodeURIComponent(marker.id)}`}

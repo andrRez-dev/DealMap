@@ -23,6 +23,7 @@ export type Offer = {
   product_name: string;
   product_photo?: string | null;
   product_unit: string;
+  store_id: string;
   store_name: string;
   store_brand: string | null;
   store_address: string | null;
