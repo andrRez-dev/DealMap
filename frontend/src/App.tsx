@@ -25,6 +25,7 @@ import {
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { getApiUrl } from "./components/shared/api/api";
+import ApiConfigGuard from "./components/shared/api/ApiConfigGuard";
 
 function ProtectedAuth() {
   const [status, setStatus] = useState<
@@ -112,92 +113,94 @@ function ProtectedAuth() {
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <main className="w-full min-w-0 min-h-screen h-screen">
-        <Routes>
-          <Route
-            path="/"
-            element={
-              <PageTransition key="landing">
-                <InfoPage />
-              </PageTransition>
-            }
-          />
+    <ApiConfigGuard>
+      <BrowserRouter>
+        <main className="w-full min-w-0 min-h-screen h-screen">
+          <Routes>
+            <Route
+              path="/"
+              element={
+                <PageTransition key="landing">
+                  <InfoPage />
+                </PageTransition>
+              }
+            />
 
-          <Route
-            path="/login"
-            element={
-              <PageTransition key="login">
-                <Login />
-              </PageTransition>
-            }
-          />
+            <Route
+              path="/login"
+              element={
+                <PageTransition key="login">
+                  <Login />
+                </PageTransition>
+              }
+            />
 
-          <Route
-            path="/register"
-            element={
-              <PageTransition key="register">
-                <Register />
-              </PageTransition>
-            }
-          />
-          <Route
-            path="/forgot-password"
-            element={
-              <PageTransition key="forgot-password">
-                <ForgotPasswordPage />
-              </PageTransition>
-            }
-          />
-          <Route
-            path="/reset-password"
-            element={
-              <PageTransition key="reset-password">
-                <ResetPasswordPage />
-              </PageTransition>
-            }
-          />
-          <Route
-            path="/user/email/verify"
-            element={
-              <PageTransition key="verify-email">
-                <EmailActionPage kind="registration" />
-              </PageTransition>
-            }
-          />
-          <Route
-            path="/confirm-email-change"
-            element={
-              <PageTransition key="confirm-email-change">
-                <EmailActionPage kind="email-change" />
-              </PageTransition>
-            }
-          />
+            <Route
+              path="/register"
+              element={
+                <PageTransition key="register">
+                  <Register />
+                </PageTransition>
+              }
+            />
+            <Route
+              path="/forgot-password"
+              element={
+                <PageTransition key="forgot-password">
+                  <ForgotPasswordPage />
+                </PageTransition>
+              }
+            />
+            <Route
+              path="/reset-password"
+              element={
+                <PageTransition key="reset-password">
+                  <ResetPasswordPage />
+                </PageTransition>
+              }
+            />
+            <Route
+              path="/user/email/verify"
+              element={
+                <PageTransition key="verify-email">
+                  <EmailActionPage kind="registration" />
+                </PageTransition>
+              }
+            />
+            <Route
+              path="/confirm-email-change"
+              element={
+                <PageTransition key="confirm-email-change">
+                  <EmailActionPage kind="email-change" />
+                </PageTransition>
+              }
+            />
 
-          <Route element={<ProtectedAuth />}>
-            {/* Outlet */}
-            <Route path="/main" element={<Main />}>
-              {/* default page after login */}
-              <Route index element={<Navigate to="home" replace />} />
-              <Route path="home" element={<HomeContent />} />
-              <Route path="search" element={<SearchContent />} />
-              <Route path="add" element={<AddDealContent />} />
-              <Route path="map" element={<MapContent />} />
-              <Route path="favorites" element={<FavoriteContent />} />
-              <Route path="account" element={<AccountPage />} />
+            <Route element={<ProtectedAuth />}>
+              {/* Outlet */}
+              <Route path="/main" element={<Main />}>
+                {/* default page after login */}
+                <Route index element={<Navigate to="home" replace />} />
+                <Route path="home" element={<HomeContent />} />
+                <Route path="search" element={<SearchContent />} />
+                <Route path="add" element={<AddDealContent />} />
+                <Route path="map" element={<MapContent />} />
+                <Route path="favorites" element={<FavoriteContent />} />
+                <Route path="account" element={<AccountPage />} />
+              </Route>
             </Route>
-          </Route>
 
-          <Route
-            path="*"
-            element={
-              <PageTransition key="404" duration={0.6}>
-                <NotFoundPage />
-              </PageTransition>
-            }
-          />
-        </Routes>
-      </main>
-    </BrowserRouter>
+            <Route
+              path="*"
+              element={
+                <PageTransition key="404" duration={0.6}>
+                  <NotFoundPage />
+                </PageTransition>
+              }
+            />
+          </Routes>
+        </main>
+      </BrowserRouter>
+    </ApiConfigGuard>
   );
 }
