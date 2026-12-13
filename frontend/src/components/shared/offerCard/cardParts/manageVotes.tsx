@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { ThumbsDown, ThumbsUp } from "lucide-react";
-import { getRequestHeaders, readResponse } from "../../api/api";
+import { getApiUrl, getRequestHeaders, readResponse } from "../../api/api";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
@@ -41,17 +41,19 @@ export default function ManageVotes({
 
   const submitVote = useMutation({
     mutationFn: async (offerStatus: VoteValue) => {
-      const api = import.meta.env.VITE_API_URL;
-
-      if (!api) {
-        throw new Error("The API URL is not configured.");
+      const endpoint = import.meta.env.VITE_API_ENDPOINT_OFFER_VOTES;
+      if (!endpoint) {
+        throw new Error("The API endpoint is not configured.");
       }
 
-      const response = await fetch(`${api}/api/offers/${offerId}/votes`, {
-        method: "POST",
-        headers: getRequestHeaders(),
-        body: JSON.stringify({ vote: offerStatus }),
-      });
+      const response = await fetch(
+        getApiUrl(endpoint.replace("{offerId}", encodeURIComponent(offerId))),
+        {
+          method: "POST",
+          headers: getRequestHeaders(),
+          body: JSON.stringify({ vote: offerStatus }),
+        },
+      );
 
       const data = await readResponse<VoteResponse>(
         response,

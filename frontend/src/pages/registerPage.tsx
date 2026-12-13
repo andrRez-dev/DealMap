@@ -11,6 +11,7 @@ import {
   EyeOff,
 } from "lucide-react";
 import { toast } from "sonner";
+import { getApiUrl } from "../components/shared/api/api";
 
 export default function Register() {
   const [loading, setLoading] = useState(false);
@@ -49,15 +50,18 @@ export default function Register() {
     setLoading(true);
 
     try {
-      const response = await fetch(`${api}/api/user`, {
-        method: "POST",
-        headers: {
-          Accept: "application/json",
-          Authorization: `Bearer ${token}`,
-          "Content-type": "application/json",
+      const response = await fetch(
+        getApiUrl(import.meta.env.VITE_API_ENDPOINT_USER_REGISTER),
+        {
+          method: "POST",
+          headers: {
+            Accept: "application/json",
+            Authorization: `Bearer ${token}`,
+            "Content-type": "application/json",
+          },
+          body: JSON.stringify(body),
         },
-        body: JSON.stringify(body),
-      });
+      );
 
       const data = await response.json();
 

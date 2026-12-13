@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import {
   getFrontendRequestHeaders,
+  getApiUrl,
   readResponse,
 } from "../../components/shared/api/api";
 
@@ -50,13 +51,16 @@ export default function EmailActionPage({ kind }: Props) {
       }
 
       const endpoint = isEmailChange
-        ? "/api/user/change-email"
-        : "/api/user/email/verify";
+        ? import.meta.env.VITE_API_ENDPOINT_USER_CHANGE_EMAIL
+        : import.meta.env.VITE_API_ENDPOINT_USER_VERIFY_EMAIL;
 
       try {
-        const response = await fetch(`${api}${endpoint}${location.search}`, {
-          headers: getFrontendRequestHeaders(),
-        });
+        const response = await fetch(
+          `${getApiUrl(endpoint)}${location.search}`,
+          {
+            headers: getFrontendRequestHeaders(),
+          },
+        );
         const data = await readResponse<MessageResponse>(
           response,
           "Unable to verify your email",

@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useState, type SubmitEvent } from "react";
 import { ArrowLeft, Mail, Lock, ArrowRight, Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
+import { getApiUrl } from "../components/shared/api/api";
 
 export default function Login() {
   const [loading, setLoading] = useState(false);
@@ -31,15 +32,18 @@ export default function Login() {
     setLoading(true);
 
     try {
-      const response = await fetch(`${api}/api/user/verify`, {
-        method: "POST",
-        headers: {
-          Accept: "application/json",
-          Authorization: `Bearer ${token}`,
-          "Content-type": "application/json",
+      const response = await fetch(
+        getApiUrl(import.meta.env.VITE_API_ENDPOINT_USER_VERIFY),
+        {
+          method: "POST",
+          headers: {
+            Accept: "application/json",
+            Authorization: `Bearer ${token}`,
+            "Content-type": "application/json",
+          },
+          body: JSON.stringify(body),
         },
-        body: JSON.stringify(body),
-      });
+      );
       const data = await response.json();
 
       if (!response.ok) {

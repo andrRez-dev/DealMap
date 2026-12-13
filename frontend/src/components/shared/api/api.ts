@@ -2,6 +2,20 @@ type ApiErrorResponse = {
   message?: string;
 };
 
+export function getApiUrl(endpoint: string | undefined): string {
+  const api = import.meta.env.VITE_API_URL;
+
+  if (!api) {
+    throw new Error("The API URL is not configured.");
+  }
+
+  if (!endpoint) {
+    throw new Error("The API endpoint is not configured.");
+  }
+
+  return `${api}${endpoint}`;
+}
+
 export function getFrontendRequestHeaders(): HeadersInit {
   const token = import.meta.env.VITE_FRONTEND_TOKEN;
 

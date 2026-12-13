@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { toast } from "sonner";
 import { useQuery } from "@tanstack/react-query";
-import { getRequestHeaders, readResponse } from "../shared/api/api";
+import { getApiUrl, getRequestHeaders, readResponse } from "../shared/api/api";
 import OfferCard from "../shared/offerCard/OfferCard";
 import { type Offer } from "../shared/types";
 import OfferSkeleton from "../shared/ui/OfferSkeleton";
@@ -11,15 +11,12 @@ type FavoritesResponse = {
 };
 
 async function fetchFavorites() {
-  const api = import.meta.env.VITE_API_URL;
-
-  if (!api) {
-    throw new Error("API URL is not configured");
-  }
-
-  const response = await fetch(`${api}/api/favorites/get`, {
-    headers: getRequestHeaders(),
-  });
+  const response = await fetch(
+    getApiUrl(import.meta.env.VITE_API_ENDPOINT_FAVORITES_GET),
+    {
+      headers: getRequestHeaders(),
+    },
+  );
 
   const data = await readResponse<FavoritesResponse>(
     response,

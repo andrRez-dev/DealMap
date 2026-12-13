@@ -11,6 +11,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use RuntimeException;
@@ -281,6 +282,49 @@ class VotesTest extends TestCase
         $this->actingAs($this->createFrontendClient(), 'sanctum')
             ->postJson("/api/offers/{$offerId}/votes", ['vote' => 'works'])
             ->assertUnauthorized();
+    }
+
+    public function test_login_returns_the_same_error_for_unknown_users_and_wrong_passwords(): void
+    {
+        $user = $this->createUser();
+        $user->password_hash = Hash::make('correct-password');
+        $user->save();
+        $frontendClient = $this->createFrontendClient();
+
+        $unknownUserResponse = $this->actingAs($frontendClient, 'sanctum')
+            ->postJson('/api/user/verify', [
+                'login' => 'unknown@example.com',
+                'password' => 'incorrect-password',
+            ]);
+        $wrongPasswordResponse = $this->actingAs($frontendClient, 'sanctum')
+            ->postJson('/api/user/verify', [
+                'login' => $user->email,
+                'password' => 'incorrect-password',
+            ]);
+
+        $unknownUserResponse->assertUnauthorized()
+            ->assertExactJson(['message' => 'Invalid login or password.']);
+        $wrongPasswordResponse->assertUnauthorized()
+            ->assertExactJson(['message' => 'Invalid login or password.']);
+    }
+
+    public function test_login_is_rate_limited_per_ip_and_login_identifier(): void
+    {
+        $frontendClient = $this->createFrontendClient();
+        $payload = [
+            'login' => 'rate-limit@example.com',
+            'password' => 'incorrect-password',
+        ];
+
+        foreach (range(1, 5) as $_attempt) {
+            $this->actingAs($frontendClient, 'sanctum')
+                ->postJson('/api/user/verify', $payload)
+                ->assertUnauthorized();
+        }
+
+        $this->actingAs($frontendClient, 'sanctum')
+            ->postJson('/api/user/verify', $payload)
+            ->assertTooManyRequests();
     }
 
     public function test_user_token_without_frontend_token_cannot_vote(): void

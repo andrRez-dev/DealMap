@@ -15,6 +15,9 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -32,6 +35,16 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Model::preventLazyLoading(! app()->isProduction());
+
+        RateLimiter::for('login', function (Request $request) {
+            $ip = $request->ip() ?? 'unknown';
+            $login = hash('sha256', Str::lower((string) $request->input('login', '')));
+
+            return [
+                Limit::perMinute(5)->by("login:{$login}:ip:{$ip}"),
+                Limit::perMinute(30)->by("ip:{$ip}"),
+            ];
+        });
 
         Scramble::configure()
             ->withOperationTransformers(function (Operation $operation, RouteInfo $routeInfo) {

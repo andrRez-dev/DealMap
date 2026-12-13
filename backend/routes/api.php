@@ -17,7 +17,7 @@ Route::post('user', [UsersController::class, 'store'])
 ->middleware('auth:sanctum');
 
 Route::post('/user/verify', [UsersController::class, 'verifyUser'])
-->middleware('auth:sanctum');
+->middleware(['auth:sanctum', 'throttle:login']);
 
 Route::post('user/checkAuth', [UsersController::class, 'checkAuth'])
 ->middleware('auth:sanctum');

@@ -1,4 +1,4 @@
-import { getRequestHeaders, readResponse } from "./api";
+import { getApiUrl, getRequestHeaders, readResponse } from "./api";
 import type { Category, Store, Offer } from "../types";
 
 type StoresResponse = {
@@ -19,15 +19,12 @@ type OfferResponse = {
 };
 
 export async function fetchStores(): Promise<Store[]> {
-  const api = import.meta.env.VITE_API_URL;
-
-  if (!api) {
-    throw new Error("The API URL is not configured.");
-  }
-
-  const response = await fetch(`${api}/api/stores/get`, {
-    headers: getRequestHeaders(),
-  });
+  const response = await fetch(
+    getApiUrl(import.meta.env.VITE_API_ENDPOINT_STORES),
+    {
+      headers: getRequestHeaders(),
+    },
+  );
   const data = await readResponse<StoresResponse>(
     response,
     "Unable to load stores",
@@ -41,15 +38,12 @@ export async function fetchStores(): Promise<Store[]> {
 }
 
 export async function fetchCategories(): Promise<Category[]> {
-  const api = import.meta.env.VITE_API_URL;
-
-  if (!api) {
-    throw new Error("The API URL is not configured.");
-  }
-
-  const response = await fetch(`${api}/api/offers/form`, {
-    headers: getRequestHeaders(),
-  });
+  const response = await fetch(
+    getApiUrl(import.meta.env.VITE_API_ENDPOINT_OFFER_FORM),
+    {
+      headers: getRequestHeaders(),
+    },
+  );
   const data = await readResponse<CategoriesResponse>(
     response,
     "Unable to load categories",
@@ -63,12 +57,6 @@ export async function fetchCategories(): Promise<Category[]> {
 }
 
 export async function fetchOffers(filter?: OfferFilter): Promise<Offer[]> {
-  const api = import.meta.env.VITE_API_URL;
-
-  if (!api) {
-    throw new Error("API URL is not configured");
-  }
-
   const params = new URLSearchParams();
 
   if (filter?.storeId) {
@@ -80,9 +68,9 @@ export async function fetchOffers(filter?: OfferFilter): Promise<Offer[]> {
 
   const query = params.toString();
 
-  const path = `/api/offers${query ? `?${query}` : ""}`;
-
-  const response = await fetch(`${api}${path}`, {
+  const endpoint = import.meta.env.VITE_API_ENDPOINT_OFFERS;
+  const url = getApiUrl(endpoint);
+  const response = await fetch(`${url}${query ? `?${query}` : ""}`, {
     headers: getRequestHeaders(),
   });
 

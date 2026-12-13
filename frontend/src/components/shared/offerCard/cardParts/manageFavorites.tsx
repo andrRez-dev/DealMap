@@ -1,6 +1,6 @@
 import { Heart } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { getRequestHeaders, readResponse } from "../../api/api";
+import { getApiUrl, getRequestHeaders, readResponse } from "../../api/api";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -21,17 +21,13 @@ export default function ManageFavorites({ offerId }: Props) {
 
   const handleFavorites = useMutation({
     mutationFn: async (shouldBeFavorite: boolean) => {
-      const api = import.meta.env.VITE_API_URL;
-
-      if (!api) {
-        throw new Error("API URL is not configured");
-      }
-
-      const action = shouldBeFavorite ? "store" : "delete";
       const method = shouldBeFavorite ? "POST" : "DELETE";
+      const endpoint = shouldBeFavorite
+        ? import.meta.env.VITE_API_ENDPOINT_FAVORITES_STORE
+        : import.meta.env.VITE_API_ENDPOINT_FAVORITES_DELETE;
 
-      const response = await fetch(`${api}/api/favorites/${action}`, {
-        method: method,
+      const response = await fetch(getApiUrl(endpoint), {
+        method,
         headers: getRequestHeaders(),
         body: JSON.stringify({ offer_id: offerId }),
       });

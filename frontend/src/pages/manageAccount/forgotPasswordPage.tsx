@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Mail } from "lucide-react";
 import {
   getFrontendRequestHeaders,
+  getApiUrl,
   readResponse,
 } from "../../components/shared/api/api";
 
@@ -33,7 +34,7 @@ export default function ForgotPasswordPage() {
     try {
       const query = new URLSearchParams({ email: email.trim() });
       const response = await fetch(
-        `${api}/api/user/reset-password?${query.toString()}`,
+        `${getApiUrl(import.meta.env.VITE_API_ENDPOINT_USER_RESET_PASSWORD)}?${query.toString()}`,
         {
           headers: getFrontendRequestHeaders(),
         },

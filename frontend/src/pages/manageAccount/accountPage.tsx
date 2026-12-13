@@ -4,6 +4,7 @@ import { ArrowLeft, Lock, LogOut, Mail } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   getFrontendRequestHeaders,
+  getApiUrl,
   getRequestHeaders,
   readResponse,
 } from "../../components/shared/api/api";
@@ -68,11 +69,14 @@ export default function AccountPage() {
     setEmailLoading(true);
 
     try {
-      const response = await fetch(`${api}/api/user/change-email`, {
-        method: "POST",
-        headers: getRequestHeaders(),
-        body: JSON.stringify({ new_email: newEmail.trim() }),
-      });
+      const response = await fetch(
+        getApiUrl(import.meta.env.VITE_API_ENDPOINT_USER_CHANGE_EMAIL),
+        {
+          method: "POST",
+          headers: getRequestHeaders(),
+          body: JSON.stringify({ new_email: newEmail.trim() }),
+        },
+      );
       const data = await readResponse<MessageResponse>(
         response,
         "Unable to request an email change",
@@ -112,7 +116,7 @@ export default function AccountPage() {
     try {
       const query = new URLSearchParams({ email: userEmail });
       const response = await fetch(
-        `${api}/api/user/reset-password?${query.toString()}`,
+        `${getApiUrl(import.meta.env.VITE_API_ENDPOINT_USER_RESET_PASSWORD)}?${query.toString()}`,
         {
           headers: getFrontendRequestHeaders(),
         },

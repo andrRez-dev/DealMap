@@ -69,14 +69,10 @@ class UsersController extends Controller
             ->orWhere('name', $validated['login'])
             ->first();
 
-        if (! $user) {
+        if (! $user || ! Hash::check($validated['password'], $user->password_hash)) {
             return response()->json([
-                'message' => 'User not found'
-            ], 404);
-        }
-        
-        if (! Hash::check($validated['password'], $user->password_hash)) {
-            return response()->json(['message' => 'Incorrect password'], 403);
+                'message' => 'Invalid login or password.'
+            ], 401);
         }
         $user->tokens()->delete();
         if($user->is_active){

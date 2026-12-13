@@ -24,6 +24,7 @@ import {
 } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { getApiUrl } from "./components/shared/api/api";
 
 function ProtectedAuth() {
   const [status, setStatus] = useState<
@@ -50,15 +51,18 @@ function ProtectedAuth() {
       }
 
       try {
-        const response = await fetch(`${api}/api/user/checkAuth`, {
-          method: "POST",
-          headers: {
-            Accept: "application/json",
-            Authorization: `Bearer ${token}`,
-            "Content-type": "application/json",
-            "X-Client-Token": userToken,
+        const response = await fetch(
+          getApiUrl(import.meta.env.VITE_API_ENDPOINT_USER_CHECK_AUTH),
+          {
+            method: "POST",
+            headers: {
+              Accept: "application/json",
+              Authorization: `Bearer ${token}`,
+              "Content-type": "application/json",
+              "X-Client-Token": userToken,
+            },
           },
-        });
+        );
 
         if (response.status === 401) {
           localStorage.removeItem("client_token");
