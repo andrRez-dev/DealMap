@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useQuery } from "@tanstack/react-query";
-import { divIcon, latLngBounds } from "leaflet";
+import { divIcon, latLngBounds, type Marker as LeafletMarker } from "leaflet";
 import {
   CircleMarker,
   MapContainer,
@@ -12,13 +12,14 @@ import {
   useMapEvents,
   ZoomControl,
 } from "react-leaflet";
-import { Link, useOutletContext } from "react-router-dom";
+import { Link, useOutletContext, useSearchParams } from "react-router-dom";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MapPin } from "lucide-react";
 import { fetchStores, fetchOffers } from "../shared/api/fetchData";
 import type { Store } from "../shared/types";
 import "leaflet/dist/leaflet.css";
 import LocateMe from "../shared/hooks/LocateMe";
+import { useUserLocation } from "../shared/hooks/StoreDistance";
 
 type LocatedStore = Store & {
   latitude: number;
@@ -112,14 +113,47 @@ function CaptureMapView({ onChange }: { onChange: (view: MapView) => void }) {
   return null;
 }
 
+function FocusStore({
+  store,
+  markerRef,
+}: {
+  store: LocatedStore | undefined;
+  markerRef: { current: LeafletMarker | null };
+}) {
+  const map = useMap();
+
+  useEffect(() => {
+    if (!store) {
+      return;
+    }
+
+    const openPopup = () => markerRef.current?.openPopup();
+
+    map.once("moveend", openPopup);
+    map.flyTo([store.latitude, store.longitude], 16, { duration: 0.8 });
+
+    return () => {
+      map.off("moveend", openPopup);
+    };
+  }, [map, markerRef, store]);
+
+  return null;
+}
+
 export default function MapContent() {
   const cartoApiKey = import.meta.env.VITE_CARTO_API_KEY;
 
-  const [userPosition, setUserPosition] = useState<UserPosition | null>(null);
+  const [mapUserPosition, setMapUserPosition] =
+    useState<UserPosition | null>(null);
+  const sharedUserPosition = useUserLocation();
+  const userPosition = sharedUserPosition ?? mapUserPosition;
 
   const [locationError, setLocationError] = useState("");
 
   const { mapView, setMapView } = useOutletContext<MapOutletContext>();
+  const [searchParams] = useSearchParams();
+  const selectedStoreId = searchParams.get("store");
+  const selectedStoreMarker = useRef<LeafletMarker | null>(null);
 
   // Load stores
   const {
@@ -131,6 +165,8 @@ export default function MapContent() {
     queryFn: fetchStores,
     select: getLocatedStores,
   });
+
+  const selectedStore = stores.find((store) => store.id === selectedStoreId);
 
   // Load offers
   const {
@@ -174,7 +210,7 @@ export default function MapContent() {
 
     const watchId = navigator.geolocation.watchPosition(
       (position) => {
-        setUserPosition({
+        setMapUserPosition({
           latitude: position.coords.latitude,
           longitude: position.coords.longitude,
         });
@@ -229,7 +265,14 @@ export default function MapContent() {
           url={`https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=${cartoApiKey}`}
         />
 
-        <FitStores stores={stores} shouldFit={!mapView} />
+        <FitStores
+          stores={stores}
+          shouldFit={!mapView && !selectedStoreId}
+        />
+        <FocusStore
+          store={selectedStore}
+          markerRef={selectedStoreMarker}
+        />
 
         {/* User location */}
         {userPosition && (
@@ -264,6 +307,11 @@ export default function MapContent() {
           return (
             <Marker
               key={store.id}
+              ref={
+                store.id === selectedStoreId
+                  ? selectedStoreMarker
+                  : undefined
+              }
               position={[store.latitude, store.longitude]}
               icon={storeIcon}
               eventHandlers={{
@@ -279,45 +327,57 @@ export default function MapContent() {
                   </div>
                 )}
 
-                {offersLoading ? (
-                  <div className="mt-2 text-xs text-gray-500">
-                    Loading offers...
-                  </div>
-                ) : offersError ? (
-                  <div className="mt-2 text-xs text-red-600">
-                    Unable to load offers.
-                  </div>
-                ) : (
-                  <>
-                    <div className="mt-2 text-sm font-bold text-green-700">
-                      {bestDiscount > 0
-                        ? `Best discount: −${bestDiscount}%`
-                        : "No active discounts"}
-                    </div>
-
-                    <div className="mt-1 text-xs text-gray-600">
-                      Available offers: {storeOffers.length}
-                    </div>
-                  </>
-                )}
-
-                {storeOffers.length > 0 && (
-                  <Link
-                    to={`/main/search?store=${encodeURIComponent(store.id)}`}
+                {store.id === selectedStoreId ? (
+                  <a
+                    href={`https://www.google.com/maps/dir/?api=1&destination=${store.latitude},${store.longitude}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="mt-3 flex min-h-9 w-full items-center justify-center rounded-lg bg-green-700 px-3 py-2 text-xs font-semibold no-underline transition-colors hover:bg-green-800"
                     style={{ color: "#fff" }}
                   >
-                    See offers
-                  </Link>
-                )}
+                    Get directions
+                  </a>
+                ) : (
+                  <>
+                    {offersLoading ? (
+                      <div className="mt-2 text-xs text-gray-500">
+                        Loading offers...
+                      </div>
+                    ) : offersError ? (
+                      <div className="mt-2 text-xs text-red-600">
+                        Unable to load offers.
+                      </div>
+                    ) : (
+                      <>
+                        <div className="mt-2 text-sm font-bold text-green-700">
+                          {bestDiscount > 0
+                            ? `Best discount: −${bestDiscount}%`
+                            : "No active discounts"}
+                        </div>
 
-                <Link
-                  to={`/main/add?store=${encodeURIComponent(store.id)}`}
-                  className="mt-2 flex min-h-9 w-full items-center justify-center rounded-lg border border-green-700 bg-white px-3 py-2 text-xs font-semibold no-underline transition-colors hover:bg-green-50"
-                  style={{ color: "#15803d" }}
-                >
-                  Add offer
-                </Link>
+                        <div className="mt-1 text-xs text-gray-600">
+                          Available offers: {storeOffers.length}
+                        </div>
+                      </>
+                    )}
+
+                    <Link
+                      to={`/main/search?store=${encodeURIComponent(store.id)}`}
+                      className="mt-3 flex min-h-9 w-full items-center justify-center rounded-lg bg-green-700 px-3 py-2 text-xs font-semibold no-underline transition-colors hover:bg-green-800"
+                      style={{ color: "#fff" }}
+                    >
+                      See offers
+                    </Link>
+
+                    <Link
+                      to={`/main/add?store=${encodeURIComponent(store.id)}`}
+                      className="mt-2 flex min-h-9 w-full items-center justify-center rounded-lg border border-green-700 bg-white px-3 py-2 text-xs font-semibold no-underline transition-colors hover:bg-green-50"
+                      style={{ color: "#15803d" }}
+                    >
+                      Add offer
+                    </Link>
+                  </>
+                )}
               </Popup>
             </Marker>
           );

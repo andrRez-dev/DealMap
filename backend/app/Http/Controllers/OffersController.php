@@ -94,6 +94,7 @@ class OffersController extends Controller
                     'product_photo' => $photoUrl,
                     'category_name' => $offer->product->category?->name,
                     'product_unit' => $offer->product->unit,
+                    'store_id' => $offer->store_id,
                     'store_name' => $offer->store->name,
                     'store_brand' => $offer->store->brand,
                     'store_address' => $offer->store->address,
