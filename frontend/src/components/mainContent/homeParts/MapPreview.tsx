@@ -55,21 +55,19 @@ export default function MapPreview({ offers }: MapPreviewProps) {
     queryKey: ["stores"],
     queryFn: fetchStores,
   });
+
   useEffect(() => {
     if (error) {
       toast.error(error.message, {
         id: "map-stores-error",
       });
     }
-  }, [error]);
-
-  useEffect(() => {
     if (locationError) {
       toast.warning(locationError, {
         id: "geolocation-error",
       });
     }
-  }, [locationError]);
+  }, [error, locationError]);
 
   useEffect(() => {
     if (!navigator.geolocation) {

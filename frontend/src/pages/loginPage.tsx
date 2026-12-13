@@ -120,9 +120,12 @@ export default function Login() {
                     Password
                   </label>
 
-                  <span className="text-xs text-gray-500">
+                  <Link
+                    to="/forgot-password"
+                    className="text-xs text-green-700 hover:text-green-800 hover:underline"
+                  >
                     Forgot your password?
-                  </span>
+                  </Link>
                 </div>
 
                 <div className="relative mt-2">

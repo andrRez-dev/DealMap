@@ -67,7 +67,9 @@ export default function Register() {
       }
 
       localStorage.setItem("client_token", data.client_token);
-      toast.success("Account created successfully!");
+      toast.success(
+        "Account created. Email verification is optional; a verification link was sent to your inbox.",
+      );
       navigate("/main");
     } catch {
       toast.error("Unable to connect to the server.");
