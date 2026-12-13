@@ -2,6 +2,20 @@ type ApiErrorResponse = {
   message?: string;
 };
 
+export function getFrontendRequestHeaders(): HeadersInit {
+  const token = import.meta.env.VITE_FRONTEND_TOKEN;
+
+  if (!token) {
+    throw new Error("Unable to retrieve the frontend authorization token.");
+  }
+
+  return {
+    Accept: "application/json",
+    Authorization: `Bearer ${token}`,
+    "Content-Type": "application/json",
+  };
+}
+
 export function getRequestHeaders(): HeadersInit {
   const token = import.meta.env.VITE_FRONTEND_TOKEN;
   const userToken = localStorage.getItem("client_token");

@@ -143,8 +143,9 @@ function FocusStore({
 export default function MapContent() {
   const cartoApiKey = import.meta.env.VITE_CARTO_API_KEY;
 
-  const [mapUserPosition, setMapUserPosition] =
-    useState<UserPosition | null>(null);
+  const [mapUserPosition, setMapUserPosition] = useState<UserPosition | null>(
+    null,
+  );
   const sharedUserPosition = useUserLocation();
   const userPosition = sharedUserPosition ?? mapUserPosition;
 
@@ -177,29 +178,24 @@ export default function MapContent() {
     queryKey: ["offers"],
     queryFn: () => fetchOffers(),
   });
+
   useEffect(() => {
     if (error) {
       toast.error(error.message, {
         id: "map-stores-error",
       });
     }
-  }, [error]);
-
-  useEffect(() => {
     if (offersError) {
       toast.error(offersError.message, {
         id: "map-offers-error",
       });
     }
-  }, [offersError]);
-
-  useEffect(() => {
     if (locationError) {
       toast.warning(locationError, {
         id: "geolocation-error",
       });
     }
-  }, [locationError]);
+  }, [error, offersError, locationError]);
 
   // User geolocation
   useEffect(() => {
@@ -265,14 +261,8 @@ export default function MapContent() {
           url={`https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=${cartoApiKey}`}
         />
 
-        <FitStores
-          stores={stores}
-          shouldFit={!mapView && !selectedStoreId}
-        />
-        <FocusStore
-          store={selectedStore}
-          markerRef={selectedStoreMarker}
-        />
+        <FitStores stores={stores} shouldFit={!mapView && !selectedStoreId} />
+        <FocusStore store={selectedStore} markerRef={selectedStoreMarker} />
 
         {/* User location */}
         {userPosition && (
@@ -308,9 +298,7 @@ export default function MapContent() {
             <Marker
               key={store.id}
               ref={
-                store.id === selectedStoreId
-                  ? selectedStoreMarker
-                  : undefined
+                store.id === selectedStoreId ? selectedStoreMarker : undefined
               }
               position={[store.latitude, store.longitude]}
               icon={storeIcon}

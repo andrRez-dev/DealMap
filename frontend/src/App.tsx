@@ -10,6 +10,10 @@ import SearchContent from "./components/mainContent/searchContent";
 import AddDealContent from "./components/mainContent/addOfferContent";
 import MapContent from "./components/mainContent/mapContent";
 import FavoriteContent from "./components/mainContent/favoriteContent";
+import AccountPage from "./pages/manageAccount/accountPage";
+import EmailActionPage from "./pages/manageAccount/emailActionPage";
+import ForgotPasswordPage from "./pages/manageAccount/forgotPasswordPage";
+import ResetPasswordPage from "./pages/manageAccount/resetPasswordPage";
 
 import {
   BrowserRouter,
@@ -27,6 +31,7 @@ function ProtectedAuth() {
   >("checking");
 
   const [userName, setUserName] = useState("");
+  const [userEmail, setUserEmail] = useState("");
 
   useEffect(() => {
     async function checkToken() {
@@ -61,6 +66,7 @@ function ProtectedAuth() {
         } else if (response.ok) {
           const data = await response.json();
           setUserName(data.user_info?.name ?? "");
+          setUserEmail(data.user_info?.email ?? "");
           setStatus("authorized");
         } else {
           setStatus("error");
@@ -97,7 +103,7 @@ function ProtectedAuth() {
     );
   }
 
-  return <Outlet context={{ userName }} />;
+  return <Outlet context={{ userName, userEmail }} />;
 }
 
 export default function App() {
@@ -131,6 +137,38 @@ export default function App() {
               </PageTransition>
             }
           />
+          <Route
+            path="/forgot-password"
+            element={
+              <PageTransition key="forgot-password">
+                <ForgotPasswordPage />
+              </PageTransition>
+            }
+          />
+          <Route
+            path="/reset-password"
+            element={
+              <PageTransition key="reset-password">
+                <ResetPasswordPage />
+              </PageTransition>
+            }
+          />
+          <Route
+            path="/user/email/verify"
+            element={
+              <PageTransition key="verify-email">
+                <EmailActionPage kind="registration" />
+              </PageTransition>
+            }
+          />
+          <Route
+            path="/confirm-email-change"
+            element={
+              <PageTransition key="confirm-email-change">
+                <EmailActionPage kind="email-change" />
+              </PageTransition>
+            }
+          />
 
           <Route element={<ProtectedAuth />}>
             {/* Outlet */}
@@ -142,6 +180,7 @@ export default function App() {
               <Route path="add" element={<AddDealContent />} />
               <Route path="map" element={<MapContent />} />
               <Route path="favorites" element={<FavoriteContent />} />
+              <Route path="account" element={<AccountPage />} />
             </Route>
           </Route>
 
