@@ -10,16 +10,46 @@ type Position = {
   longitude: number;
 };
 
-const LocationContext = createContext<Position | null>(null);
+type LocationData = {
+  position: Position | null;
+  status: "loading" | "ready" | "unavailable";
+  stores: Store[];
+  storesResolved: boolean;
+};
+
+const LocationContext = createContext<LocationData>({
+  position: null,
+  status: "loading",
+  stores: [],
+  storesResolved: false,
+});
 export function useUserLocation() {
-  return useContext(LocationContext);
+  return useContext(LocationContext).position;
+}
+export function useLocationStatus() {
+  return useContext(LocationContext).status;
+}
+export function useStores() {
+  const { stores } = useContext(LocationContext);
+  return stores;
+}
+export function useStoresResolved() {
+  return useContext(LocationContext).storesResolved;
 }
 
 export function LocationProvider({ children }: { children: ReactNode }) {
   const [position, setPosition] = useState<Position | null>(null);
+  const [status, setStatus] = useState<LocationData["status"]>("loading");
+  const { data: stores = [], isPending, error } = useQuery({
+    queryKey: ["stores"],
+    queryFn: fetchStores,
+  });
 
   useEffect(() => {
-    if (!navigator.geolocation) return;
+    if (!navigator.geolocation) {
+      setStatus("unavailable");
+      return;
+    }
 
     const watchId = navigator.geolocation.watchPosition(
       ({ coords }) => {
@@ -27,9 +57,11 @@ export function LocationProvider({ children }: { children: ReactNode }) {
           latitude: coords.latitude,
           longitude: coords.longitude,
         });
+        setStatus("ready");
       },
       () => {
         setPosition(null);
+        setStatus("unavailable");
       },
       {
         enableHighAccuracy: true,
@@ -42,7 +74,14 @@ export function LocationProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <LocationContext.Provider value={position}>
+    <LocationContext.Provider
+      value={{
+        position,
+        status,
+        stores,
+        storesResolved: !isPending || Boolean(error),
+      }}
+    >
       {children}
     </LocationContext.Provider>
   );
@@ -113,13 +152,7 @@ function formatDistance(distance: number): string {
 }
 
 export default function StoreDistance({ offer }: { offer: Offer }) {
-  const position = useContext(LocationContext);
-
-  const { data: stores = [] } = useQuery({
-    queryKey: ["stores"],
-    queryFn: fetchStores,
-    enabled: position !== null,
-  });
+  const { position, stores } = useContext(LocationContext);
 
   const distance = getOfferDistance(offer, stores, position);
 

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
-import { fetchOffers, fetchStores } from "../shared/api/fetchData";
+import { fetchOffers } from "../shared/api/fetchData";
 import { FindOfferByName } from "./searchParts/findOfferByName";
 import StoreSelect from "./searchParts/selectors/storeSelect";
 import CategorySelect from "./searchParts/selectors/categorySelect";
@@ -13,6 +13,9 @@ import SortSelect, {
 
 import {
   useUserLocation,
+  useLocationStatus,
+  useStores,
+  useStoresResolved,
   getOfferDistance,
 } from "../shared/hooks/StoreDistance";
 
@@ -28,12 +31,9 @@ export default function SearchContent() {
   const [sortBy, setSortBy] = useState<SortOption>("newest");
 
   const userPosition = useUserLocation();
-
-  const { data: stores = [] } = useQuery({
-    queryKey: ["stores"],
-    queryFn: fetchStores,
-    enabled: userPosition !== null,
-  });
+  const locationStatus = useLocationStatus();
+  const stores = useStores();
+  const storesResolved = useStoresResolved();
 
   const canSortByDistance = userPosition !== null && stores.length > 0;
 
@@ -66,6 +66,9 @@ export default function SearchContent() {
       });
     }
   }, [error]);
+
+  const distanceDataPending =
+    locationStatus === "loading" || !storesResolved;
 
   const sortedOffers = useMemo(() => {
     const result = [...offers];
@@ -157,13 +160,13 @@ export default function SearchContent() {
         </header>
 
         <FindOfferByName
-          offers={sortedOffers}
+          offers={distanceDataPending ? [] : sortedOffers}
           onResetFilters={resetFilters}
-          isPending={isPending}
+          isPending={isPending || distanceDataPending}
           hasError={Boolean(error)}
         />
 
-        {isPending && <OfferSkeleton count={4} />}
+        {(isPending || distanceDataPending) && <OfferSkeleton count={4} />}
 
         {!isPending && !error?.message && offers.length === 0 && (
           <p className="rounded-xl border border-dashed border-[#d9e3d6] bg-white p-8 text-center text-sm text-gray-500">
