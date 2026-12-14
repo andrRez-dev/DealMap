@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   getFrontendRequestHeaders,
   getRequestHeaders,
+  getApiUrl,
   readResponse,
 } from "../../components/shared/api/api";
 
@@ -28,8 +29,6 @@ export default function AccountPage() {
   const [passwordMessage, setPasswordMessage] = useState("");
   const [passwordError, setPasswordError] = useState("");
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
-
-  const api = import.meta.env.VITE_API_URL;
 
   function handleLogout() {
     setShowLogoutConfirm(false);
@@ -60,14 +59,10 @@ export default function AccountPage() {
     setEmailMessage("");
     setEmailError("");
 
-    if (!api) {
-      setEmailError("API configuration error.");
-      return;
-    }
-
     setEmailLoading(true);
 
     try {
+      const api = getApiUrl();
       const response = await fetch(`${api}/api/user/change-email`, {
         method: "POST",
         headers: getRequestHeaders(),
@@ -97,11 +92,6 @@ export default function AccountPage() {
     setPasswordMessage("");
     setPasswordError("");
 
-    if (!api) {
-      setPasswordError("API configuration error.");
-      return;
-    }
-
     if (!userEmail) {
       setPasswordError("Your account email could not be loaded.");
       return;
@@ -110,6 +100,7 @@ export default function AccountPage() {
     setPasswordLoading(true);
 
     try {
+      const api = getApiUrl();
       const query = new URLSearchParams({ email: userEmail });
       const response = await fetch(
         `${api}/api/user/reset-password?${query.toString()}`,

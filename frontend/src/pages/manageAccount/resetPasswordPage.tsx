@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Lock } from "lucide-react";
 import {
   getFrontendRequestHeaders,
+  getApiUrl,
   readResponse,
 } from "../../components/shared/api/api";
 
@@ -20,7 +21,6 @@ export default function ResetPasswordPage() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
-  const api = import.meta.env.VITE_API_URL;
   const hasResetDetails = Boolean(token && email);
 
   async function resetPassword(event: SubmitEvent<HTMLFormElement>) {
@@ -38,14 +38,10 @@ export default function ResetPasswordPage() {
       return;
     }
 
-    if (!api) {
-      setError("API configuration error.");
-      return;
-    }
-
     setLoading(true);
 
     try {
+      const api = getApiUrl();
       const response = await fetch(`${api}/api/user/reset-password`, {
         method: "POST",
         headers: getFrontendRequestHeaders(),

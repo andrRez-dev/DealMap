@@ -1,7 +1,11 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { Camera } from "lucide-react";
-import { getRequestHeaders, readResponse } from "../../../shared/api/api";
+import {
+  getApiUrl,
+  getRequestHeaders,
+  readResponse,
+} from "../../../shared/api/api";
 import { fieldClassName, labelClassName } from "../formStyles";
 import BarcodeScanner from "./BarcodeScanner";
 
@@ -35,10 +39,7 @@ export default function ProductBarcodeField({
     onSearchingChange(true);
 
     try {
-      const api = import.meta.env.VITE_API_URL;
-      if (!api) {
-        throw new Error("The API URL is not configured.");
-      }
+      const api = getApiUrl();
 
       const response = await fetch(
         `${api}/api/product/search-barcode?br=${encodeURIComponent(barcode)}`,

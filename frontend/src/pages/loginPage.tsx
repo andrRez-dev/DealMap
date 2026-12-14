@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useState, type SubmitEvent } from "react";
 import { ArrowLeft, Mail, Lock, ArrowRight, Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
+import { getApiUrl } from "../components/shared/api/api";
 
 export default function Login() {
   const [loading, setLoading] = useState(false);
@@ -11,13 +12,12 @@ export default function Login() {
 
   const navigate = useNavigate();
 
-  const api = import.meta.env.VITE_API_URL;
   const token = import.meta.env.VITE_FRONTEND_TOKEN;
 
   async function login(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (!api || !token) {
+    if (!token) {
       toast.error("API configuration error.");
       return;
     }
@@ -31,6 +31,7 @@ export default function Login() {
     setLoading(true);
 
     try {
+      const api = getApiUrl();
       const response = await fetch(`${api}/api/user/verify`, {
         method: "POST",
         headers: {

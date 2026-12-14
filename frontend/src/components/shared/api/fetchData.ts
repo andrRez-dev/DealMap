@@ -1,4 +1,5 @@
 import { getRequestHeaders, readResponse } from "./api";
+import { getApiUrl } from "./api";
 import type { Category, Store, Offer } from "../types";
 
 type StoresResponse = {
@@ -19,11 +20,7 @@ type OfferResponse = {
 };
 
 export async function fetchStores(): Promise<Store[]> {
-  const api = import.meta.env.VITE_API_URL;
-
-  if (!api) {
-    throw new Error("The API URL is not configured.");
-  }
+  const api = getApiUrl();
 
   const response = await fetch(`${api}/api/stores/get`, {
     headers: getRequestHeaders(),
@@ -41,11 +38,7 @@ export async function fetchStores(): Promise<Store[]> {
 }
 
 export async function fetchCategories(): Promise<Category[]> {
-  const api = import.meta.env.VITE_API_URL;
-
-  if (!api) {
-    throw new Error("The API URL is not configured.");
-  }
+  const api = getApiUrl();
 
   const response = await fetch(`${api}/api/offers/form`, {
     headers: getRequestHeaders(),
@@ -63,11 +56,7 @@ export async function fetchCategories(): Promise<Category[]> {
 }
 
 export async function fetchOffers(filter?: OfferFilter): Promise<Offer[]> {
-  const api = import.meta.env.VITE_API_URL;
-
-  if (!api) {
-    throw new Error("API URL is not configured");
-  }
+  const api = getApiUrl();
 
   const params = new URLSearchParams();
 

@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { getRequestHeaders, readResponse } from "../shared/api/api";
+import { getApiUrl, getRequestHeaders, readResponse } from "../shared/api/api";
 import { fetchCategories, fetchStores } from "../shared/api/fetchData";
 import OfferFields from "./addOfferParts/components/OfferFields";
 import ProductFields from "./addOfferParts/components/ProductFields";
@@ -116,7 +116,7 @@ export default function AddOfferContent() {
   }, [formDataError]);
 
   const [isNewProduct, setIsNewProduct] = useState(false);
-  const productSearch = useProductSearch(import.meta.env.VITE_API_URL);
+  const productSearch = useProductSearch();
 
   const [storeId, setStoreId] = useState(preferredStoreId ?? "");
   const selectedStoreId = stores.some((store) => store.id === storeId)
@@ -136,11 +136,7 @@ export default function AddOfferContent() {
       body: CreateOfferInput;
       productPhoto: File | null;
     }): Promise<CreateOfferResult> => {
-      const api = import.meta.env.VITE_API_URL;
-
-      if (!api) {
-        throw new Error("The API URL is not configured.");
-      }
+      const api = getApiUrl();
 
       const response = await fetch(`${api}/api/offers/create`, {
         method: "POST",

@@ -11,6 +11,7 @@ import {
   EyeOff,
 } from "lucide-react";
 import { toast } from "sonner";
+import { getApiUrl } from "../components/shared/api/api";
 
 export default function Register() {
   const [loading, setLoading] = useState(false);
@@ -21,13 +22,12 @@ export default function Register() {
 
   const navigate = useNavigate();
 
-  const api = import.meta.env.VITE_API_URL;
   const token = import.meta.env.VITE_FRONTEND_TOKEN;
 
   async function register(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (!api || !token) {
+    if (!token) {
       toast.error("API configuration error.");
       return;
     }
@@ -49,6 +49,7 @@ export default function Register() {
     setLoading(true);
 
     try {
+      const api = getApiUrl();
       const response = await fetch(`${api}/api/user`, {
         method: "POST",
         headers: {
