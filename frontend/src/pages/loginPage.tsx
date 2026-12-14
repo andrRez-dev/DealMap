@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useState, type SubmitEvent } from "react";
 import { ArrowLeft, Mail, Lock, ArrowRight, Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
+import { getApiUrl } from "../components/shared/api/api";
 
 export default function Login() {
   const [loading, setLoading] = useState(false);
@@ -11,13 +12,12 @@ export default function Login() {
 
   const navigate = useNavigate();
 
-  const api = import.meta.env.VITE_API_URL;
   const token = import.meta.env.VITE_FRONTEND_TOKEN;
 
   async function login(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (!api || !token) {
+    if (!token) {
       toast.error("API configuration error.");
       return;
     }
@@ -31,6 +31,7 @@ export default function Login() {
     setLoading(true);
 
     try {
+      const api = getApiUrl();
       const response = await fetch(`${api}/api/user/verify`, {
         method: "POST",
         headers: {
@@ -60,7 +61,7 @@ export default function Login() {
   return (
     <div className="flex min-h-dvh w-full flex-col bg-[#e9eee8] px-4 py-3 text-gray-900 sm:px-8">
       {/* Header */}
-      <header className="mx-auto flex w-full max-w-240 items-center justify-start md:translate-y-6">
+      <header className="mx-auto flex w-full max-w-[960px] items-center justify-start md:translate-y-6">
         <Link
           to="/"
           className="inline-flex items-center gap-2 text-sm text-gray-600 transition-colors hover:text-green-700"
@@ -73,7 +74,7 @@ export default function Login() {
       {/* Main content */}
       <main className="flex flex-1 items-center justify-center py-3">
         {/* Auth card */}
-        <div className="grid w-full max-w-240overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-xl md:grid-cols-2">
+        <div className="grid w-full max-w-[960px] overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-xl md:grid-cols-2">
           {/* Login form */}
           <div className="flex flex-col justify-center px-6 py-5 sm:px-10 lg:px-12">
             <p className="text-xs font-semibold tracking-widest text-green-700">

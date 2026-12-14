@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { getRequestHeaders, readResponse } from "../../shared/api/api";
+import { getApiUrl, getRequestHeaders, readResponse } from "../../shared/api/api";
 import { type Product } from "./types";
 
 type ProductsResponse = {
   products?: Product[];
 };
 
-export default function useProductSearch(api: string | undefined) {
+export default function useProductSearch() {
   const [query, setQuery] = useState("");
   const [products, setProducts] = useState<Product[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
@@ -32,9 +32,7 @@ export default function useProductSearch(api: string | undefined) {
     let isCurrent = true;
     const timeout = window.setTimeout(async () => {
       try {
-        if (!api) {
-          throw new Error("The API URL is not configured.");
-        }
+        const api = getApiUrl();
 
         setIsSearching(true);
         setError("");
@@ -74,7 +72,7 @@ export default function useProductSearch(api: string | undefined) {
       isCurrent = false;
       window.clearTimeout(timeout);
     };
-  }, [api, query, selectedProduct]);
+  }, [query, selectedProduct]);
 
   function changeQuery(value: string): void {
     setQuery(value);

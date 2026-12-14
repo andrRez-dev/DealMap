@@ -12,9 +12,14 @@ import ProductIcon from "./cardParts/ProductIcon";
 type Props = {
   offer: Offer;
   compact?: boolean;
+  showDistance?: boolean;
 };
 
-export default function OfferCard({ offer, compact = false }: Props) {
+export default function OfferCard({
+  offer,
+  compact = false,
+  showDistance = true,
+}: Props) {
   const reduceMotion = useReducedMotion();
   const storeMapUrl = `/main/map?store=${encodeURIComponent(offer.store_id)}`;
   const cardClassName = compact
@@ -54,14 +59,14 @@ export default function OfferCard({ offer, compact = false }: Props) {
             {offer.store_name && (
               <Link
                 to={storeMapUrl}
-                className="mt-1 block wrap-break-words text-[10px] text-[#7a857e] hover:text-green-700 hover:underline sm:text-xs"
+                className="mt-1 block wrap-break-words text-[10px] font-semibold text-green-700 transition-colors hover:text-green-900 hover:underline sm:text-xs"
               >
                 {offer.store_name}
                 {offer.store_address ? ` · ${offer.store_address}` : ""}
                 {offer.store_city ? ` · ${offer.store_city}` : ""}
               </Link>
             )}
-            <StoreDistance offer={offer} />
+            {showDistance && <StoreDistance offer={offer} />}
             {offer.created_at && (
               <time
                 dateTime={offer.created_at}
@@ -169,7 +174,7 @@ export default function OfferCard({ offer, compact = false }: Props) {
               </span>
             </Link>
 
-            <StoreDistance offer={offer} />
+            {showDistance && <StoreDistance offer={offer} />}
           </div>
           <ManageVotes
             offerId={offer.id}

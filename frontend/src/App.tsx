@@ -13,6 +13,7 @@ import FavoriteContent from "./components/mainContent/favoriteContent";
 import AccountPage from "./pages/manageAccount/accountPage";
 import EmailActionPage from "./pages/manageAccount/emailActionPage";
 import ForgotPasswordPage from "./pages/manageAccount/forgotPasswordPage";
+import { getApiUrl } from "./components/shared/api/api";
 import ResetPasswordPage from "./pages/manageAccount/resetPasswordPage";
 
 import {
@@ -36,7 +37,6 @@ function ProtectedAuth() {
   useEffect(() => {
     async function checkToken() {
       const userToken = localStorage.getItem("client_token");
-      const api = import.meta.env.VITE_API_URL;
       const token = import.meta.env.VITE_FRONTEND_TOKEN;
 
       if (!userToken) {
@@ -44,12 +44,13 @@ function ProtectedAuth() {
         return;
       }
 
-      if (!api || !token) {
+      if (!token) {
         setStatus("error");
         return;
       }
 
       try {
+        const api = getApiUrl();
         const response = await fetch(`${api}/api/user/checkAuth`, {
           method: "POST",
           headers: {

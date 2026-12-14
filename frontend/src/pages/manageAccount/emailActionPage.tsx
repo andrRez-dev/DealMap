@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import {
   getFrontendRequestHeaders,
+  getApiUrl,
   readResponse,
 } from "../../components/shared/api/api";
 
@@ -26,21 +27,12 @@ export default function EmailActionPage({ kind }: Props) {
     message: "Verifying your email...",
   });
 
-  const api = import.meta.env.VITE_API_URL;
   const isEmailChange = kind === "email-change";
 
   useEffect(() => {
     let active = true;
 
     async function verifyEmail() {
-      if (!api) {
-        setStatus({
-          kind: "error",
-          message: "API configuration error.",
-        });
-        return;
-      }
-
       if (!location.search) {
         setStatus({
           kind: "error",
@@ -54,6 +46,7 @@ export default function EmailActionPage({ kind }: Props) {
         : "/api/user/email/verify";
 
       try {
+        const api = getApiUrl();
         const response = await fetch(`${api}${endpoint}${location.search}`, {
           headers: getFrontendRequestHeaders(),
         });
@@ -86,7 +79,7 @@ export default function EmailActionPage({ kind }: Props) {
     return () => {
       active = false;
     };
-  }, [api, isEmailChange, location.search]);
+  }, [isEmailChange, location.search]);
 
   return (
     <main className="flex min-h-dvh items-center justify-center bg-[#e9eee8] p-4 text-gray-900">

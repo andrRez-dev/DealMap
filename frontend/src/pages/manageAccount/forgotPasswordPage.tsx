@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Mail } from "lucide-react";
 import {
   getFrontendRequestHeaders,
+  getApiUrl,
   readResponse,
 } from "../../components/shared/api/api";
 
@@ -16,21 +17,15 @@ export default function ForgotPasswordPage() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
-  const api = import.meta.env.VITE_API_URL;
-
   async function requestResetLink(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
     setMessage("");
 
-    if (!api) {
-      setError("API configuration error.");
-      return;
-    }
-
     setLoading(true);
 
     try {
+      const api = getApiUrl();
       const query = new URLSearchParams({ email: email.trim() });
       const response = await fetch(
         `${api}/api/user/reset-password?${query.toString()}`,

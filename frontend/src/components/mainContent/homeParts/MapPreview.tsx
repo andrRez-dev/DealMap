@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { toast } from "sonner";
 import { useQuery } from "@tanstack/react-query";
 import { divIcon } from "leaflet";
@@ -22,11 +22,6 @@ type MapPreviewProps = {
   offers: Offer[];
 };
 
-type UserPosition = {
-  latitude: number;
-  longitude: number;
-};
-
 const storeIcon = divIcon({
   className: "",
   html: renderToStaticMarkup(
@@ -40,12 +35,7 @@ const storeIcon = divIcon({
 export default function MapPreview({ offers }: MapPreviewProps) {
   const cartoApiKey = import.meta.env.VITE_CARTO_API_KEY;
 
-  const [mapPreviewUserPosition, setMapPreviewUserPosition] =
-    useState<UserPosition | null>(null);
-  const sharedUserPosition = useUserLocation();
-  const userPosition = sharedUserPosition ?? mapPreviewUserPosition;
-
-  const [locationError, setLocationError] = useState("");
+  const userPosition = useUserLocation();
 
   const {
     data: stores = [],
@@ -62,45 +52,7 @@ export default function MapPreview({ offers }: MapPreviewProps) {
         id: "map-stores-error",
       });
     }
-    if (locationError) {
-      toast.warning(locationError, {
-        id: "geolocation-error",
-      });
-    }
-  }, [error, locationError]);
-
-  useEffect(() => {
-    if (!navigator.geolocation) {
-      setLocationError("Geolocation is not supported.");
-      return;
-    }
-
-    const watchId = navigator.geolocation.watchPosition(
-      (position) => {
-        setMapPreviewUserPosition({
-          latitude: position.coords.latitude,
-          longitude: position.coords.longitude,
-        });
-
-        setLocationError("");
-      },
-      (error) => {
-        if (error.code === error.PERMISSION_DENIED) {
-          setLocationError("Location access was denied.");
-          setMapPreviewUserPosition(null);
-        } else {
-          setLocationError("Your location is unavailable.");
-        }
-      },
-      {
-        enableHighAccuracy: true,
-        maximumAge: 30000,
-        timeout: 10000,
-      },
-    );
-
-    return () => navigator.geolocation.clearWatch(watchId);
-  }, []);
+  }, [error]);
 
   const markers = stores.flatMap((store) => {
     const latitude = Number(store.latitude);

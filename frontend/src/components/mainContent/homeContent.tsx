@@ -125,7 +125,12 @@ export default function HomeContent() {
           {!isPending && !error?.message && latestOffer.length > 0 && (
             <ul className="flex min-w-0 flex-col gap-3">
               {latestOffer.map((offer) => (
-                <OfferCard key={offer.id} offer={offer} compact />
+                <OfferCard
+                  key={offer.id}
+                  offer={offer}
+                  compact
+                  showDistance={false}
+                />
               ))}
             </ul>
           )}
